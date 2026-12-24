@@ -1,0 +1,4583 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>車両カタログ台帳 | ベニーズ自動車販売</title>
+  <style>
+    :root {
+      --paper: #f3ead8;
+      --paper-dark: #e6d8be;
+      --ink: #2a2118;
+      --muted: #6b5a47;
+      --accent: #7c3f24;
+      --border: #b8a382;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: radial-gradient(circle at top, #fbf6eb 0%, var(--paper) 65%, var(--paper-dark) 100%);
+      color: var(--ink);
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+      line-height: 1.45;
+    }
+    .wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      background: rgba(255, 250, 240, 0.9);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 28px rgba(42, 33, 24, 0.1);
+      padding: 20px 24px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 2px double var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .header-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand-logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 12px 4px 6px;
+      border: 1px solid var(--border);
+      background: var(--paper);
+      border-radius: 4px;
+    }
+    .brand-logo-img {
+      height: 46px;
+      width: auto;
+      max-width: 140px;
+      object-fit: contain;
+      display: block;
+    }
+    .brand-emblem {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      background: var(--accent);
+      color: #fffaf0;
+      font-weight: bold;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--ink);
+      border-radius: 3px;
+    }
+    .brand-sub { font-size: 0.76rem; color: var(--muted); display: block; line-height: 1.2; margin-top: 2px; }
+    h1 { margin: 0; font-size: 1.45rem; letter-spacing: 0.05em; line-height: 1.15; }
+    .meta { color: var(--muted); font-size: 0.88rem; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    input[type="search"], select {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      background: #fffdf8;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.9rem;
+      border-radius: 3px;
+    }
+    input[type="search"] { min-width: 240px; flex: 1; }
+    .view-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      background: var(--paper);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .view-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      padding: 7px 13px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    .view-btn.active {
+      background: var(--accent);
+      color: #fffaf0;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 4px 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.8rem;
+      border-radius: 3px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab:hover { background: #e8dac0; }
+    .tab.active {
+      background: var(--accent);
+      color: #fffaf0;
+      border-color: var(--accent);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fffdf9;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td {
+      padding: 6px 10px;
+      border-bottom: 1px solid #e5d8c3;
+      text-align: left;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--paper-dark);
+      cursor: pointer;
+      user-select: none;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      font-size: 0.84rem;
+      letter-spacing: 0.02em;
+    }
+    th:hover { background: #dac8a8; }
+    tbody tr:hover { background: #f8f0df; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .thumb-wrap {
+      position: relative;
+      display: block;
+      width: 112px;
+      aspect-ratio: 16 / 9;
+    }
+    .thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: var(--paper);
+      display: block;
+    }
+    .thumb-empty {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 112px;
+      aspect-ratio: 16 / 9;
+      border: 1px dashed var(--border);
+      border-radius: 3px;
+      background: rgba(243, 234, 216, 0.55);
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-align: center;
+      white-space: normal;
+    }
+    .thumb-popup {
+      display: none;
+      position: fixed;
+      z-index: 50;
+      width: 320px;
+      aspect-ratio: 16 / 9;
+      border: 2px solid var(--accent);
+      border-radius: 4px;
+      background: var(--paper);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .thumb-popup img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fffdf9;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+    }
+    .card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px rgba(42, 33, 24, 0.14);
+      transform: translateY(-2px);
+    }
+    .card-media {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #e9dec8;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-align: center;
+      overflow: hidden;
+    }
+    .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-body { padding: 10px 12px; }
+    .card-cat { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.02em; }
+    .card-title { font-weight: bold; font-size: 0.96rem; margin: 2px 0 6px; line-height: 1.25; }
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.84rem;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      border-top: 1px solid #ede2ce;
+      padding-top: 6px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="header-left">
+        <div class="brand-logo-wrap">
+          <img id="brandLogoImg" class="brand-logo-img" alt="ベニーズ自動車販売 ロゴ" style="display:none;" />
+          <span id="brandEmblem" class="brand-emblem">BENNY'S</span>
+          <div>
+            <h1>車両カタログ台帳</h1>
+            <span class="brand-sub">ベニーズ自動車販売</span>
+          </div>
+        </div>
+        <div class="meta" id="countLabel">読み込み中...</div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="車名・カテゴリ・備考で検索..." />
+      <select id="sortSelect" aria-label="並び替え">
+        <option value="default">台帳順</option>
+        <option value="price-asc">価格：安い順</option>
+        <option value="price-desc">価格：高い順</option>
+        <option value="seats-desc">定員：多い順</option>
+        <option value="name-asc">車名：A→Z</option>
+      </select>
+      <div class="view-switch" role="group" aria-label="表示切替">
+        <button type="button" class="view-btn active" data-view="table">表表示</button>
+        <button type="button" class="view-btn" data-view="cards">カード表示</button>
+      </div>
+    </div>
+
+    <div class="tabs" id="categoryTabs"></div>
+
+    <div class="table-wrap" id="tableWrap">
+      <table>
+        <thead>
+          <tr>
+            <th>画像</th>
+            <th data-sort="category">カテゴリ</th>
+            <th data-sort="name">車名</th>
+            <th class="num" data-sort="price">価格（万円）</th>
+            <th class="num" data-sort="seats">定員</th>
+            <th data-sort="trunk">トランク</th>
+            <th class="num" data-sort="engine">ENG</th>
+            <th class="num" data-sort="brake">BRK</th>
+            <th class="num" data-sort="trans">TRN</th>
+            <th>備考</th>
+          </tr>
+        </thead>
+        <tbody id="vehicleBody"></tbody>
+      </table>
+    </div>
+
+    <div class="cards hidden" id="cardsWrap"></div>
+  </div>
+
+  <div class="thumb-popup" id="thumbPopup"><img id="thumbPopupImg" alt="" /></div>
+
+  <script>
+const DEFAULT_VEHICLES = [
+  {
+    "category": "コンパクト",
+    "name": "Asbo",
+    "price": 100,
+    "seats": 2,
+    "trunk": "180 (10枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "コンパクト",
+    "name": "Brioso 300",
+    "price": 510,
+    "seats": 2,
+    "trunk": "180 (20枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "コンパクト",
+    "name": "Issi Sport",
+    "price": 2400,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "コンパクト",
+    "name": "Kanjo SJ",
+    "price": 1300,
+    "seats": 2,
+    "trunk": "180 (20枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "コンパクト",
+    "name": "Blista Hatchback",
+    "price": 1100,
+    "seats": 2,
+    "trunk": "180 (20枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "コンパクト",
+    "name": "Hakuchou Panto",
+    "price": 1100,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "コンパクト",
+    "name": "Elegy RH5 Pocket Missile",
+    "price": 620,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "コンパクト",
+    "name": "Pico",
+    "price": 580,
+    "seats": 2,
+    "trunk": "180 (20枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "コンパクト",
+    "name": "Dice",
+    "price": 370,
+    "seats": 2,
+    "trunk": "350 (45枠)",
+    "engine": 5,
+    "brake": 4,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "コンパクト",
+    "name": "Weevil",
+    "price": 600,
+    "seats": 2,
+    "trunk": "",
+    "engine": null,
+    "brake": null,
+    "trans": null,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "SUV",
+    "name": "Granger 3600LX",
+    "price": 2700,
+    "seats": 8,
+    "trunk": "400 (40枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "SUV",
+    "name": "Contender",
+    "price": 2800,
+    "seats": 4,
+    "trunk": "400 (40枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "SUV",
+    "name": "Baller ST-D",
+    "price": 4300,
+    "seats": 4,
+    "trunk": "",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "SUV",
+    "name": "Cavalcade XL",
+    "price": 5000,
+    "seats": 4,
+    "trunk": "",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "オフロード",
+    "name": "Draugur",
+    "price": 4400,
+    "seats": 4,
+    "trunk": "408 (40枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "オフロード",
+    "name": "Vagrant",
+    "price": 3400,
+    "seats": 2,
+    "trunk": "408 (40枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "オフロード",
+    "name": "Winky",
+    "price": 650,
+    "seats": 2,
+    "trunk": "",
+    "engine": null,
+    "brake": null,
+    "trans": null,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "オフロード",
+    "name": "Kalahari",
+    "price": 500,
+    "seats": 2,
+    "trunk": "",
+    "engine": null,
+    "brake": null,
+    "trans": null,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "クラシックスポーツ",
+    "name": "Swinger",
+    "price": 8500,
+    "seats": 2,
+    "trunk": "200 (40枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "セダン",
+    "name": "Merula",
+    "price": 9700,
+    "seats": 4,
+    "trunk": "",
+    "engine": 3,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スポーツ",
+    "name": "Comet S2",
+    "price": 5500,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スポーツ",
+    "name": "I-Wagen",
+    "price": 2900,
+    "seats": 4,
+    "trunk": "400 (40枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": "電気自動車"
+  },
+  {
+    "category": "スポーツ",
+    "name": "Paragon S",
+    "price": 10700,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スポーツ",
+    "name": "Jester",
+    "price": 7900,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スポーツ",
+    "name": "Jester RR Widebody",
+    "price": 5000,
+    "seats": 2,
+    "trunk": "120 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スポーツ",
+    "name": "Elegy RH8 Custom",
+    "price": 6800,
+    "seats": 4,
+    "trunk": "150 (30枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スポーツ",
+    "name": "S95 Custom",
+    "price": 2200,
+    "seats": 4,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スポーツ",
+    "name": "Vectre Custom",
+    "price": 5400,
+    "seats": 4,
+    "trunk": "150 (30枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スポーツ",
+    "name": "Neon",
+    "price": 10600,
+    "seats": 4,
+    "trunk": "150 (30枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": "電気自動車"
+  },
+  {
+    "category": "スポーツ",
+    "name": "Paragon R",
+    "price": 10900,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スポーツ",
+    "name": "Flash GT",
+    "price": 5600,
+    "seats": 2,
+    "trunk": "238 (35枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スポーツ",
+    "name": "Jester Custom",
+    "price": 9300,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スポーツ",
+    "name": "Paragon Custom",
+    "price": 10900,
+    "seats": 4,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スポーツ",
+    "name": "Revolter",
+    "price": 5600,
+    "seats": 4,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スポーツ",
+    "name": "Itali RSX",
+    "price": 13500,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スポーツ",
+    "name": "Cartuccia GT",
+    "price": 12700,
+    "seats": 2,
+    "trunk": "",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スポーツ",
+    "name": "La Coureuse",
+    "price": 20900,
+    "seats": 2,
+    "trunk": "",
+    "engine": 3,
+    "brake": 0,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スポーツ",
+    "name": "Sheavas",
+    "price": 7500,
+    "seats": null,
+    "trunk": "",
+    "engine": null,
+    "brake": null,
+    "trans": null,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Adder",
+    "price": 22000,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Ignus",
+    "price": 9600,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Tyrant",
+    "price": 20900,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Osiris FR-Works",
+    "price": 16700,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": "積載ダッシュボード"
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Severo",
+    "price": 12600,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Zentorno",
+    "price": 9000,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": "積載ダッシュボード"
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Thrax",
+    "price": 37800,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "S80RR",
+    "price": 15800,
+    "seats": 1,
+    "trunk": "120 (20枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": "個人医にとっても"
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Deveste",
+    "price": 49300,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": "積載ダッシュボード"
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Nero Custom",
+    "price": 37900,
+    "seats": 2,
+    "trunk": "208 (25枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": "積載ダッシュボード"
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Virtue",
+    "price": 45000,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": "電気自動車"
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Furia Widebody",
+    "price": 13100,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Cyclone V10 Custom",
+    "price": 9200,
+    "seats": 2,
+    "trunk": "80 (5枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Turismo 180 Custom",
+    "price": 5300,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Zentorno CTX",
+    "price": 9500,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Thrax Venuum",
+    "price": 38500,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Nero CTX",
+    "price": 38600,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Krieger Type II",
+    "price": 20100,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Reaper Custom",
+    "price": 8600,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "FMJ MK V",
+    "price": 15500,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "X80 Proto",
+    "price": 27900,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Torero XO HR",
+    "price": 13200,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Tezeract",
+    "price": 17200,
+    "seats": 2,
+    "trunk": "208 (25枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Emerus",
+    "price": 14700,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Torero XO",
+    "price": 13200,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Veleno GT",
+    "price": 19400,
+    "seats": 2,
+    "trunk": "",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Vagner",
+    "price": 22900,
+    "seats": 2,
+    "trunk": "",
+    "engine": 1,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Cyclone EX-Zero",
+    "price": 32700,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 1,
+    "brake": 0,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Suzume",
+    "price": 58600,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 0,
+    "brake": 0,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "LRC GT",
+    "price": 10800,
+    "seats": 2,
+    "trunk": "",
+    "engine": 2,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Tempesta Competizione EVO",
+    "price": 9700,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Voltic",
+    "price": 4400,
+    "seats": 2,
+    "trunk": "",
+    "engine": 4,
+    "brake": 0,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Tyrux",
+    "price": 20800,
+    "seats": 3,
+    "trunk": "",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Ayrton",
+    "price": 15100,
+    "seats": 2,
+    "trunk": "",
+    "engine": 1,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "X80",
+    "price": 23900,
+    "seats": 2,
+    "trunk": "",
+    "engine": 2,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "スーパーカー",
+    "name": "Furia",
+    "price": 12400,
+    "seats": 2,
+    "trunk": "",
+    "engine": null,
+    "brake": null,
+    "trans": null,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バイク",
+    "name": "Fat Guy T2",
+    "price": 1460,
+    "seats": 3,
+    "trunk": "90 (10枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バイク",
+    "name": "GL18 GW '18",
+    "price": 2000,
+    "seats": 2,
+    "trunk": "90 (10枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バイク",
+    "name": "Panigure V4 Spetiare '18",
+    "price": 2400,
+    "seats": 2,
+    "trunk": "90 (10枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バイク",
+    "name": "Shinobi",
+    "price": 2200,
+    "seats": 1,
+    "trunk": "90 (10枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バイク",
+    "name": "SUZ250 V-Hurricane '17",
+    "price": 670,
+    "seats": 2,
+    "trunk": "90 (10枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バイク",
+    "name": "YR1YR1M",
+    "price": 2300,
+    "seats": 2,
+    "trunk": "90 (10枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バイク",
+    "name": "Bati 801 Custom",
+    "price": 2800,
+    "seats": 2,
+    "trunk": "90 (10枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バイク",
+    "name": "Shotaro",
+    "price": 2900,
+    "seats": 1,
+    "trunk": "90 (10枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バイク",
+    "name": "Sovereign",
+    "price": 1900,
+    "seats": 1,
+    "trunk": "90 (10枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バイク",
+    "name": "Nightblade",
+    "price": 1700,
+    "seats": 2,
+    "trunk": "90 (10枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バイク",
+    "name": "Shinobi Drag",
+    "price": 4200,
+    "seats": 2,
+    "trunk": "90 (10枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バイク",
+    "name": "CR45",
+    "price": 1000,
+    "seats": 1,
+    "trunk": "90 (10枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バイク",
+    "name": "KM45 RV",
+    "price": 1100,
+    "seats": 2,
+    "trunk": "90 (10枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バイク",
+    "name": "C4 SF",
+    "price": 1500,
+    "seats": 2,
+    "trunk": "90 (10枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バイク",
+    "name": "C4 F",
+    "price": 1400,
+    "seats": 2,
+    "trunk": "90 (10枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バイク",
+    "name": "CURB 70",
+    "price": 600,
+    "seats": 2,
+    "trunk": "90 (10枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バイク",
+    "name": "Zoom",
+    "price": 50,
+    "seats": 2,
+    "trunk": "90 (10枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バイク",
+    "name": "Ninjah 2R",
+    "price": 4100,
+    "seats": 2,
+    "trunk": "90 (10枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バイク",
+    "name": "Powersurge",
+    "price": 2100,
+    "seats": 1,
+    "trunk": "90 (10枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バイク",
+    "name": "RR1000M '21",
+    "price": 2900,
+    "seats": 2,
+    "trunk": "90 (10枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バン",
+    "name": "Youga Classic 4x4",
+    "price": 1100,
+    "seats": 4,
+    "trunk": "600 (50枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バン",
+    "name": "Rumpo Custom",
+    "price": 1300,
+    "seats": 4,
+    "trunk": "600 (50枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バン",
+    "name": "Journey",
+    "price": 1000,
+    "seats": 6,
+    "trunk": "600 (50枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バン",
+    "name": "Vanster",
+    "price": 1300,
+    "seats": 4,
+    "trunk": "600 (80枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バン",
+    "name": "Esperta",
+    "price": 1500,
+    "seats": 4,
+    "trunk": "600 (50枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "バン",
+    "name": "Surfer Custom",
+    "price": 1360,
+    "seats": 2,
+    "trunk": "",
+    "engine": null,
+    "brake": null,
+    "trans": null,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "トラック",
+    "name": "Hauler Custom",
+    "price": 2700,
+    "seats": 2,
+    "trunk": "788 (75枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "トラック",
+    "name": "Mule Custom",
+    "price": 2000,
+    "seats": 4,
+    "trunk": "700 (70枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "トラック",
+    "name": "Mule 4x4",
+    "price": 2000,
+    "seats": 4,
+    "trunk": "700 (70枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "トラック",
+    "name": "Dune",
+    "price": 2700,
+    "seats": 2,
+    "trunk": "688 (45枠)",
+    "engine": 2,
+    "brake": 0,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "トラック",
+    "name": "Brickade 6x6",
+    "price": 6000,
+    "seats": 6,
+    "trunk": "688 (45枠)",
+    "engine": 0,
+    "brake": 0,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "トラック",
+    "name": "Phantom Custom",
+    "price": 2600,
+    "seats": 2,
+    "trunk": "",
+    "engine": null,
+    "brake": null,
+    "trans": null,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "240 Drift",
+    "price": 900,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Aliceto Drift",
+    "price": 1400,
+    "seats": 4,
+    "trunk": "200 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Chase TOUR V Drift '96",
+    "price": 1300,
+    "seats": 4,
+    "trunk": "200 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Chase TWIN Turbo Drift '91",
+    "price": 1500,
+    "seats": 4,
+    "trunk": "200 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Corola L Drift '83",
+    "price": 600,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "GT35 Drift",
+    "price": 2500,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Mark 100 Drift",
+    "price": 900,
+    "seats": 4,
+    "trunk": "200 (45枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "RC-7 Drift",
+    "price": 800,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "RD-7 Drift",
+    "price": 1400,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "RE-8 R Drift '11",
+    "price": 1200,
+    "seats": 4,
+    "trunk": "150 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Sapla Drift '98",
+    "price": 1500,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Silv 13 Drift '89",
+    "price": 800,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Silv 14Kouki Drift '98",
+    "price": 1200,
+    "seats": 2,
+    "trunk": "150 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Silv 14Zenki Drift '93",
+    "price": 1150,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Silv 15 '99 Drift",
+    "price": 900,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Silv 80 Drift",
+    "price": 950,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Skywire 34 Drift",
+    "price": 1000,
+    "seats": 4,
+    "trunk": "180 (20枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Skywire Sedan 36 Drift '06",
+    "price": 900,
+    "seats": 4,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Sprint T Drift '83",
+    "price": 650,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Fairgirl 33 Drift",
+    "price": 1500,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "F-10 '56 Custom Drift",
+    "price": 700,
+    "seats": 2,
+    "trunk": "600 (50枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "51 Testa Drift",
+    "price": 2500,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Jester RR Drift",
+    "price": 1800,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "RR Z8 Drift '22",
+    "price": 1300,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Skywire 34 Custom Drift",
+    "price": 1200,
+    "seats": 4,
+    "trunk": "200 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "RD-7 Good Luck Drift",
+    "price": 1500,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Pony 500 '20 Drift",
+    "price": 2000,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Pony RT5 '19 Drift",
+    "price": 2500,
+    "seats": 2,
+    "trunk": "408 (40枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Covett Z1 '09 Drift",
+    "price": 2200,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Skywire GT33 V Drift '95",
+    "price": 1500,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Clesta Roulnt G Drift '98",
+    "price": 1200,
+    "seats": 2,
+    "trunk": "200 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "SR5 '11",
+    "price": 2400,
+    "seats": 2,
+    "trunk": "150 (40枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Cefielo 31 Drift '93",
+    "price": 850,
+    "seats": 4,
+    "trunk": "",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Althezza Drift",
+    "price": 700,
+    "seats": 4,
+    "trunk": "",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Chellangar Drift",
+    "price": 2200,
+    "seats": 2,
+    "trunk": "",
+    "engine": 3,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Cosmic Sports Drift",
+    "price": 2000,
+    "seats": 2,
+    "trunk": "",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Silv 15 Custom Drift '99",
+    "price": 900,
+    "seats": 2,
+    "trunk": "",
+    "engine": null,
+    "brake": null,
+    "trans": null,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Silv 14 Kouki Naked Drift '98",
+    "price": 800,
+    "seats": 2,
+    "trunk": "",
+    "engine": null,
+    "brake": null,
+    "trans": null,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ドリフト",
+    "name": "Onelv 13 Drift",
+    "price": 800,
+    "seats": 2,
+    "trunk": "",
+    "engine": null,
+    "brake": null,
+    "trans": null,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "その他",
+    "name": "Delivery EAV",
+    "price": 300,
+    "seats": 1,
+    "trunk": "300 (50枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": "電気自動車"
+  },
+  {
+    "category": "その他",
+    "name": "Electric Scooter",
+    "price": 80,
+    "seats": 1,
+    "trunk": "45 (5枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": "電気スクーター"
+  },
+  {
+    "category": "その他",
+    "name": "Laven Concept '21",
+    "price": 26300,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "その他",
+    "name": "Wheelchair",
+    "price": 250,
+    "seats": 1,
+    "trunk": "88 (5枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": "車椅子"
+  },
+  {
+    "category": "その他",
+    "name": "Scarabee",
+    "price": 2500,
+    "seats": 2,
+    "trunk": "408 (40枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "その他",
+    "name": "MZ D4",
+    "price": 440,
+    "seats": 4,
+    "trunk": "",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "その他",
+    "name": "Nevr '25",
+    "price": 66500,
+    "seats": 2,
+    "trunk": "",
+    "engine": null,
+    "brake": null,
+    "trans": null,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "RACE",
+    "name": "GERMAN_M MBGT T3",
+    "price": 16100,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "RACE",
+    "name": "GERMAN_B E3 M89 T3",
+    "price": 14500,
+    "seats": 1,
+    "trunk": "150 (30枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_CAD",
+    "name": "Freetlog Limousine '85",
+    "price": 1300,
+    "seats": 6,
+    "trunk": "200 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_CHE",
+    "name": "Caramaro CZ1 '17",
+    "price": 5800,
+    "seats": 2,
+    "trunk": "300 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_CHE",
+    "name": "Caramaro CZ28 '79",
+    "price": 3100,
+    "seats": 2,
+    "trunk": "300 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_CHE",
+    "name": "Covett S8 Stinger '20",
+    "price": 6600,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_CHE",
+    "name": "Norba SS'69",
+    "price": 3300,
+    "seats": 2,
+    "trunk": "300 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_CHE",
+    "name": "Bellaer '57",
+    "price": 2100,
+    "seats": 2,
+    "trunk": "150 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_D",
+    "name": "Do-rango",
+    "price": 3200,
+    "seats": 4,
+    "trunk": "400 (40枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_D",
+    "name": "Byper '16",
+    "price": 9600,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_D",
+    "name": "Chellangar",
+    "price": 6100,
+    "seats": 2,
+    "trunk": "300 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_D",
+    "name": "Chergar",
+    "price": 5900,
+    "seats": 4,
+    "trunk": "300 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_D",
+    "name": "Dome Chergar",
+    "price": 10700,
+    "seats": 2,
+    "trunk": "300 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_F",
+    "name": "F-10 '56 Custom",
+    "price": 1100,
+    "seats": 2,
+    "trunk": "600 (50枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_F",
+    "name": "Falcon XB GT 351 '73",
+    "price": 2700,
+    "seats": 2,
+    "trunk": "300 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_F",
+    "name": "Pony 390 Fastback '68",
+    "price": 3100,
+    "seats": 2,
+    "trunk": "300 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_F",
+    "name": "Pony 500N",
+    "price": 15400,
+    "seats": 2,
+    "trunk": "300 (40枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_F",
+    "name": "Pony GT '15",
+    "price": 5100,
+    "seats": 2,
+    "trunk": "300 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_F",
+    "name": "Faucus RS '17",
+    "price": 3500,
+    "seats": 4,
+    "trunk": "180 (40枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_F",
+    "name": "Henesey Verocilaptor 6x6 '17",
+    "price": 5600,
+    "seats": 4,
+    "trunk": "408 (40枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_F",
+    "name": "Pony Mach 1 '71",
+    "price": 3400,
+    "seats": 2,
+    "trunk": "388 (45枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_F",
+    "name": "FGT '17",
+    "price": 11900,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_P",
+    "name": "Flamebird '70",
+    "price": 3200,
+    "seats": 2,
+    "trunk": "300 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_P",
+    "name": "GTJ '69",
+    "price": 3400,
+    "seats": 2,
+    "trunk": "300 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "AMERICAN_PLY",
+    "name": "Road Running TX",
+    "price": 2900,
+    "seats": 2,
+    "trunk": "300 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "BRITISH_A",
+    "name": "BD12 '23",
+    "price": 9400,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "BRITISH_A",
+    "name": "Vekter",
+    "price": 12000,
+    "seats": 2,
+    "trunk": "150 (40枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "BRITISH_A",
+    "name": "DB SV '19",
+    "price": 13100,
+    "seats": 2,
+    "trunk": "",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "BRITISH_A",
+    "name": "ADB S '07",
+    "price": 7500,
+    "seats": 2,
+    "trunk": "",
+    "engine": 4,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "BRITISH_B",
+    "name": "Mon",
+    "price": 4800,
+    "seats": 1,
+    "trunk": "88 (5枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "BRITISH_L",
+    "name": "Exiege S '12",
+    "price": 4300,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "BRITISH_M",
+    "name": "M72S '17",
+    "price": 12800,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "BRITISH_M",
+    "name": "MW '25",
+    "price": 31000,
+    "seats": 2,
+    "trunk": "208 (25枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "BRITISH_M",
+    "name": "600L '19",
+    "price": 9500,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "BRITISH_MI",
+    "name": "Minimum '59",
+    "price": 490,
+    "seats": 2,
+    "trunk": "180 (20枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "BRITISH_N",
+    "name": "Super Coupe",
+    "price": 20900,
+    "seats": 2,
+    "trunk": "238 (45枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "BRITISH_R",
+    "name": "Fantom Eight",
+    "price": 6500,
+    "seats": 4,
+    "trunk": "200 (40枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "DUBAI_W",
+    "name": "Fenry SS",
+    "price": 16800,
+    "seats": 2,
+    "trunk": "208 (25枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "DUBAI_D",
+    "name": "XVI",
+    "price": 49300,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "FRANCE_A",
+    "name": "Arpin A11 '17",
+    "price": 3300,
+    "seats": 2,
+    "trunk": "150 (40枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "FRANCE_B",
+    "name": "Veryan",
+    "price": 22200,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "FRANCE_B",
+    "name": "Boldie",
+    "price": 45800,
+    "seats": 2,
+    "trunk": "208 (25枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "FRANCE_B",
+    "name": "La Volture Noise",
+    "price": 38900,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "FRANCE_B",
+    "name": "Chilone",
+    "price": 37400,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "FRANCE_B",
+    "name": "Centdieci",
+    "price": 40000,
+    "seats": 2,
+    "trunk": "208 (25枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "FRANCE_B",
+    "name": "tour '26",
+    "price": 53500,
+    "seats": 2,
+    "trunk": "",
+    "engine": null,
+    "brake": null,
+    "trans": null,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "FRANCE_P",
+    "name": "P26 WR",
+    "price": 5000,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "FRANCE_P",
+    "name": "P36 WR",
+    "price": 3100,
+    "seats": 2,
+    "trunk": "",
+    "engine": null,
+    "brake": null,
+    "trans": null,
+    "testDrive": true,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "GERMAN_A",
+    "name": "RR8 '13",
+    "price": 7800,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "GERMAN_A",
+    "name": "RR8 '20",
+    "price": 8100,
+    "seats": 2,
+    "trunk": "",
+    "engine": 4,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "GERMAN_AP",
+    "name": "Pro Evolution '13",
+    "price": 14900,
+    "seats": 2,
+    "trunk": "208 (25枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "GERMAN_AP",
+    "name": "Intese Emo OD",
+    "price": 14000,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "GERMAN_AP",
+    "name": "Enlaged",
+    "price": 16400,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "GERMAN_B",
+    "name": "E3 M36 '93",
+    "price": 3000,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "GERMAN_B",
+    "name": "E5 M60 '06",
+    "price": 5500,
+    "seats": 4,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "GERMAN_B",
+    "name": "F8 M92 '19",
+    "price": 8200,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "GERMAN_M",
+    "name": "MB T63 S",
+    "price": 8700,
+    "seats": 4,
+    "trunk": "150 (30枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "GERMAN_M",
+    "name": "MBGT BS '20",
+    "price": 10500,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "GERMAN_M",
+    "name": "MBOne '21",
+    "price": 18500,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "GERMAN_M",
+    "name": "Sprint 21",
+    "price": 970,
+    "seats": 4,
+    "trunk": "600 (50枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "GERMAN_M",
+    "name": "MB G55 '25",
+    "price": 3200,
+    "seats": 4,
+    "trunk": "200 (40枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "GERMAN_P",
+    "name": "30 T 3.3 '78",
+    "price": 3700,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "GERMAN_P",
+    "name": "92 TS '23",
+    "price": 11400,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "GERMAN_P",
+    "name": "97 T3",
+    "price": 6000,
+    "seats": 2,
+    "trunk": "238 (35枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "GERMAN_P",
+    "name": "18 T4 '24",
+    "price": 6600,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "GERMAN_P",
+    "name": "Mackan",
+    "price": 6600,
+    "seats": 4,
+    "trunk": "400 (40枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "GERMAN_P",
+    "name": "18 S '13",
+    "price": 21200,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_F",
+    "name": "48 Pasta",
+    "price": 12600,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_F",
+    "name": "48 Pasta Roadster",
+    "price": 12400,
+    "seats": 2,
+    "trunk": "180 (20枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_F",
+    "name": "51 Testa",
+    "price": 5100,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_F",
+    "name": "FXCK",
+    "price": 20800,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_F",
+    "name": "FS90 X Stra '24",
+    "price": 19900,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_F",
+    "name": "Ent F",
+    "price": 10900,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_F",
+    "name": "I80",
+    "price": 20500,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_F",
+    "name": "FF-25",
+    "price": 20700,
+    "seats": 1,
+    "trunk": "",
+    "engine": 3,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_L",
+    "name": "Cuntash 5000 '88",
+    "price": 5600,
+    "seats": 2,
+    "trunk": "200 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_L",
+    "name": "Ulakan",
+    "price": 9100,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_L",
+    "name": "Ulus Benatuce '21",
+    "price": 11400,
+    "seats": 4,
+    "trunk": "400 (40枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_L",
+    "name": "Levelt '24",
+    "price": 15800,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_L",
+    "name": "Abemtadol SJ63",
+    "price": 12600,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_L",
+    "name": "Venen",
+    "price": 12300,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_L",
+    "name": "Lebenton",
+    "price": 10300,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_L",
+    "name": "Mulsielago LB EVO",
+    "price": 10100,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_L",
+    "name": "Trezo Milenio Concept",
+    "price": 21200,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 2,
+    "brake": 0,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_L",
+    "name": "Ulakan ST",
+    "price": 9400,
+    "seats": 2,
+    "trunk": "",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_L",
+    "name": "Femenome '26",
+    "price": 28700,
+    "seats": 2,
+    "trunk": "",
+    "engine": 1,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_L",
+    "name": "Gallrdo",
+    "price": 7300,
+    "seats": 2,
+    "trunk": "",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_L",
+    "name": "Reverto",
+    "price": 26800,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 1,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_LA",
+    "name": "Delte Inte",
+    "price": 2500,
+    "seats": 4,
+    "trunk": "200 (40枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_M",
+    "name": "MC1",
+    "price": 10500,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "ITALY_P",
+    "name": "Uayla R '21",
+    "price": 15200,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_D",
+    "name": "Coupen",
+    "price": 600,
+    "seats": 2,
+    "trunk": "180 (20枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_H",
+    "name": "Active A3",
+    "price": 340,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 0,
+    "brake": 0,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_H",
+    "name": "Civil R E9",
+    "price": 1900,
+    "seats": 2,
+    "trunk": "180 (20枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_H",
+    "name": "S2K A2",
+    "price": 2400,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_H",
+    "name": "Town",
+    "price": 850,
+    "seats": 2,
+    "trunk": "180 (20枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_H",
+    "name": "X-R A1 '92",
+    "price": 3100,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_H",
+    "name": "X C1 '16",
+    "price": 7300,
+    "seats": 2,
+    "trunk": "150 (40枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_H",
+    "name": "Imtegla R",
+    "price": 2100,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_H",
+    "name": "Civil R F5 '23",
+    "price": 3900,
+    "seats": 4,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_M",
+    "name": "Convertible MA8",
+    "price": 1600,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_M",
+    "name": "Family GT '89",
+    "price": 2000,
+    "seats": 4,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_M",
+    "name": "RC-7",
+    "price": 2500,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_M",
+    "name": "RD-7",
+    "price": 3100,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_M",
+    "name": "MZ-1",
+    "price": 570,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_M",
+    "name": "RD-7 Good Luck",
+    "price": 3900,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_M",
+    "name": "F-ly",
+    "price": 6300,
+    "seats": 2,
+    "trunk": "",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_L",
+    "name": "LC500 '21",
+    "price": 6500,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_L",
+    "name": "LF nur '11",
+    "price": 7600,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_MI",
+    "name": "Lanser Evo IX MR",
+    "price": 3500,
+    "seats": 4,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_MI",
+    "name": "Lanser Evo X",
+    "price": 3500,
+    "seats": 4,
+    "trunk": "150 (40枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_MI",
+    "name": "Star rion ESR '88",
+    "price": 2400,
+    "seats": 2,
+    "trunk": "150 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_MI",
+    "name": "Tlyton '19",
+    "price": 1500,
+    "seats": 4,
+    "trunk": "400 (40枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_MI",
+    "name": "Lanser Evo VI TM '00",
+    "price": 3300,
+    "seats": 2,
+    "trunk": "180 (20枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_MI",
+    "name": "MI3000 '91",
+    "price": 3400,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_MI",
+    "name": "Lanser Evo III",
+    "price": 2900,
+    "seats": 4,
+    "trunk": "",
+    "engine": 4,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_N",
+    "name": "Fairgirl 34",
+    "price": 3600,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_N",
+    "name": "Fairgirl R 34 Ni '24",
+    "price": 4700,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_N",
+    "name": "GT35 '07",
+    "price": 6900,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 2,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_N",
+    "name": "Silv 13 '89",
+    "price": 2500,
+    "seats": 4,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_N",
+    "name": "Skywire 2000",
+    "price": 1300,
+    "seats": 4,
+    "trunk": "180 (40枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_N",
+    "name": "Skywire GT32",
+    "price": 3400,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_N",
+    "name": "Skywire GT34",
+    "price": 3600,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_N",
+    "name": "Skywire Sedan 36 '06",
+    "price": 3300,
+    "seats": 4,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_N",
+    "name": "DUTSAN S10",
+    "price": 1300,
+    "seats": 2,
+    "trunk": "200 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_N",
+    "name": "Fairgirl 30 '69",
+    "price": 1400,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_N",
+    "name": "Skywire 34 Custom",
+    "price": 3100,
+    "seats": 4,
+    "trunk": "200 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_N",
+    "name": "240",
+    "price": 2500,
+    "seats": 4,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_N",
+    "name": "Silv 15 '02",
+    "price": 2700,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_N",
+    "name": "Skywire GT33 V '95",
+    "price": 3500,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_N",
+    "name": "GT35 ITALY50",
+    "price": 12200,
+    "seats": 2,
+    "trunk": "",
+    "engine": null,
+    "brake": null,
+    "trans": null,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_SUB",
+    "name": "Arcyaune SUVX '91",
+    "price": 2600,
+    "seats": 2,
+    "trunk": "150 (40枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_SUB",
+    "name": "Implez 2B ST '98",
+    "price": 3300,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_SUB",
+    "name": "Implez WR ST '05",
+    "price": 3400,
+    "seats": 4,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_SUZ",
+    "name": "Espresso '95",
+    "price": 600,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_T",
+    "name": "2KGT '67",
+    "price": 1300,
+    "seats": 2,
+    "trunk": "200 (40枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_T",
+    "name": "Arfard HV '18",
+    "price": 1100,
+    "seats": 4,
+    "trunk": "400 (40枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_T",
+    "name": "Corola L '83",
+    "price": 1300,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_T",
+    "name": "Price '09",
+    "price": 1200,
+    "seats": 4,
+    "trunk": "180 (20枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_T",
+    "name": "Sapla '98",
+    "price": 3900,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_T",
+    "name": "Sprint T '83",
+    "price": 1300,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_T",
+    "name": "Z6 '12",
+    "price": 2200,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_T",
+    "name": "High Ace Hyper GL Sport",
+    "price": 1000,
+    "seats": 2,
+    "trunk": "600 (50枠)",
+    "engine": 3,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_T",
+    "name": "RR Corola '24",
+    "price": 3500,
+    "seats": 4,
+    "trunk": "200 (40枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_T",
+    "name": "RR bitz '22",
+    "price": 3600,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_T",
+    "name": "MR Sport '02",
+    "price": 1700,
+    "seats": 2,
+    "trunk": "150 (30枠)",
+    "engine": 5,
+    "brake": 3,
+    "trans": 4,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_T",
+    "name": "Mr two '88",
+    "price": 1300,
+    "seats": 2,
+    "trunk": "",
+    "engine": 5,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_T",
+    "name": "Crowny S 21",
+    "price": 3400,
+    "seats": 4,
+    "trunk": "",
+    "engine": 5,
+    "brake": 3,
+    "trans": 2,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_T",
+    "name": "Cersiore 30",
+    "price": 3300,
+    "seats": 2,
+    "trunk": "",
+    "engine": null,
+    "brake": null,
+    "trans": null,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "JAPAN_T",
+    "name": "RR010",
+    "price": 16100,
+    "seats": 1,
+    "trunk": "",
+    "engine": null,
+    "brake": null,
+    "trans": null,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "SWEDEN_K",
+    "name": "Ageria RS '17",
+    "price": 25200,
+    "seats": 2,
+    "trunk": "88 (5枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 0,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "SWEDEN_K",
+    "name": "Jasco '20",
+    "price": 25300,
+    "seats": 2,
+    "trunk": "120 (20枠)",
+    "engine": 0,
+    "brake": 3,
+    "trans": 1,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  },
+  {
+    "category": "SWEDEN_V",
+    "name": "Grobetlott",
+    "price": 2400,
+    "seats": 2,
+    "trunk": "900 (75枠)",
+    "engine": 4,
+    "brake": 3,
+    "trans": 3,
+    "testDrive": false,
+    "image": "",
+    "note": ""
+  }
+];
+    (function () {
+      const IMAGE_DIR = "./images/";
+      const EXTENSIONS = [".png", ".jpg", ".webp", ".jpeg"];
+      const CATEGORY_ORDER = [
+        "コンパクト", "SUV", "オフロード", "クラシックスポーツ", "セダン", "スポーツ",
+        "スーパーカー", "バイク", "バン", "トラック", "ドリフト", "その他",
+        "RACE", "AMERICAN_CAD", "AMERICAN_CHE", "AMERICAN_D", "AMERICAN_F",
+        "AMERICAN_P", "AMERICAN_PLY", "BRITISH_A", "BRITISH_B", "BRITISH_L",
+        "BRITISH_M", "BRITISH_MI", "BRITISH_N", "BRITISH_R", "DUBAI_W", "DUBAI_D",
+        "FRANCE_A", "FRANCE_B", "FRANCE_P", "GERMAN_A", "GERMAN_AP", "GERMAN_B",
+        "GERMAN_M", "GERMAN_P", "ITALY_F", "ITALY_L", "ITALY_LA", "ITALY_M", "ITALY_P",
+        "JAPAN_D", "JAPAN_H", "JAPAN_M", "JAPAN_L", "JAPAN_MI", "JAPAN_N",
+        "JAPAN_SUB", "JAPAN_SUZ", "JAPAN_T", "SWEDEN_K", "SWEDEN_V"
+      ];
+
+      function initBrandLogo() {
+        const logoImg = document.getElementById("brandLogoImg");
+        const emblem = document.getElementById("brandEmblem");
+        const candidates = ["./images/logo.jpg", "./images/logo.png", "./images/logo.webp", "./logo.jpg", "./logo.png"];
+        let i = 0;
+        logoImg.onload = () => {
+          logoImg.style.display = "block";
+          emblem.style.display = "none";
+        };
+        logoImg.onerror = () => {
+          i += 1;
+          if (i < candidates.length) {
+            logoImg.src = candidates[i];
+          } else {
+            logoImg.style.display = "none";
+            emblem.style.display = "inline-flex";
+          }
+        };
+        logoImg.src = candidates[0];
+      }
+
+      function sortByCategoryOrder(items) {
+        return items.slice().sort((a, b) => {
+          const ia = CATEGORY_ORDER.indexOf(a.category);
+          const ib = CATEGORY_ORDER.indexOf(b.category);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return -1;
+          if (ib !== -1) return 1;
+          return String(a.category).localeCompare(String(b.category), "ja");
+        });
+      }
+
+      const list = sortByCategoryOrder(DEFAULT_VEHICLES);
+      let activeCategory = "すべて";
+      let sortKey = "default";
+      let sortDir = 1;
+      let viewMode = "table";
+
+      const tabsEl = document.getElementById("categoryTabs");
+      const bodyEl = document.getElementById("vehicleBody");
+      const tableWrap = document.getElementById("tableWrap");
+      const cardsWrap = document.getElementById("cardsWrap");
+      const searchEl = document.getElementById("searchInput");
+      const sortEl = document.getElementById("sortSelect");
+      const countEl = document.getElementById("countLabel");
+      const thumbPopup = document.getElementById("thumbPopup");
+      const thumbPopupImg = document.getElementById("thumbPopupImg");
+
+      function getCategories() {
+        const present = [...new Set(list.map(v => v.category).filter(Boolean))];
+        present.sort((a, b) => {
+          const ia = CATEGORY_ORDER.indexOf(a);
+          const ib = CATEGORY_ORDER.indexOf(b);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return -1;
+          if (ib !== -1) return 1;
+          return a.localeCompare(b, "ja");
+        });
+        return ["すべて", ...present];
+      }
+
+      function escapeAttr(str) {
+        return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+      }
+
+      function getCandidateUrls(vehicle) {
+        if (vehicle.image && vehicle.image.trim()) {
+          return [vehicle.image.trim()];
+        }
+        const raw = (vehicle.name || "").trim();
+        if (!raw) return [];
+        const safe = raw.replace(/[\\/:*?"<>|']/g, "_").replace(/\s+/g, " ").trim();
+        const bases = [...new Set([raw, safe])];
+        const urls = [];
+        bases.forEach(base => {
+          EXTENSIONS.forEach(ext => {
+            urls.push(IMAGE_DIR + encodeURIComponent(base + ext).replace(/%2F/g, "/"));
+          });
+        });
+        return urls;
+      }
+
+      function attachAutoImage(imgEl, urls, onAllFailed) {
+        let idx = 0;
+        if (!urls.length) {
+          onAllFailed();
+          return;
+        }
+        imgEl.dataset.currentSrc = urls[0];
+        imgEl.onload = () => {
+          imgEl.dataset.loaded = "1";
+          imgEl.dataset.currentSrc = imgEl.currentSrc || urls[idx];
+        };
+        imgEl.onerror = () => {
+          idx += 1;
+          if (idx < urls.length) {
+            imgEl.dataset.currentSrc = urls[idx];
+            imgEl.src = urls[idx];
+          } else {
+            imgEl.dataset.loaded = "0";
+            onAllFailed();
+          }
+        };
+        imgEl.src = urls[0];
+      }
+
+      function positionPopup(e) {
+        const pad = 16;
+        const w = 320;
+        const h = 180;
+        let x = e.clientX + pad;
+        let y = e.clientY + pad;
+        if (x + w > window.innerWidth) x = Math.max(pad, e.clientX - w - pad);
+        if (y + h > window.innerHeight) y = Math.max(pad, window.innerHeight - h - pad);
+        thumbPopup.style.left = x + "px";
+        thumbPopup.style.top = y + "px";
+      }
+
+      function renderTabs() {
+        const categories = getCategories();
+        if (!categories.includes(activeCategory)) activeCategory = "すべて";
+        tabsEl.innerHTML = "";
+        categories.forEach(cat => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tab" + (cat === activeCategory ? " active" : "");
+          btn.textContent = cat;
+          btn.addEventListener("click", () => {
+            activeCategory = cat;
+            renderTabs();
+            renderView();
+          });
+          tabsEl.appendChild(btn);
+        });
+      }
+
+      function compareVehicles(a, b) {
+        if (sortKey === "default") return 0;
+        const valA = a[sortKey];
+        const valB = b[sortKey];
+        if (valA == null && valB == null) return 0;
+        if (valA == null) return 1;
+        if (valB == null) return -1;
+        if (typeof valA === "number" && typeof valB === "number") {
+          return (valA - valB) * sortDir;
+        }
+        return String(valA).localeCompare(String(valB), "ja") * sortDir;
+      }
+
+      function getFilteredVehicles() {
+        const q = searchEl.value.trim().toLowerCase();
+        return list
+          .filter(v => activeCategory === "すべて" || v.category === activeCategory)
+          .filter(v => {
+            if (!q) return true;
+            return (
+              String(v.name).toLowerCase().includes(q) ||
+              String(v.category).toLowerCase().includes(q) ||
+              String(v.note || "").toLowerCase().includes(q)
+            );
+          })
+          .sort(compareVehicles);
+      }
+
+      function renderView() {
+        const filtered = getFilteredVehicles();
+        countEl.textContent = `${filtered.length} / ${list.length} 台表示`;
+
+        tableWrap.classList.toggle("hidden", viewMode !== "table");
+        cardsWrap.classList.toggle("hidden", viewMode !== "cards");
+
+        if (viewMode === "table") {
+          bodyEl.innerHTML = "";
+          filtered.forEach(v => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>
+                <div class="thumb-wrap">
+                  <img class="thumb" alt="${escapeAttr(v.name)}" loading="lazy" />
+                  <span class="thumb-empty" style="display:none;">画像未設定</span>
+                </div>
+              </td>
+              <td>${escapeAttr(v.category)}</td>
+              <td>${escapeAttr(v.name)}</td>
+              <td class="num">${v.price != null ? v.price.toLocaleString() : "-"}</td>
+              <td class="num">${v.seats ?? "-"}</td>
+              <td>${escapeAttr(v.trunk) || "-"}</td>
+              <td class="num">${v.engine ?? "-"}</td>
+              <td class="num">${v.brake ?? "-"}</td>
+              <td class="num">${v.trans ?? "-"}</td>
+              <td>${escapeAttr(v.note)}</td>
+            `;
+            const thumbEl = tr.querySelector("img.thumb");
+            const emptyEl = tr.querySelector(".thumb-empty");
+            attachAutoImage(thumbEl, getCandidateUrls(v), () => {
+              thumbEl.style.display = "none";
+              emptyEl.style.display = "inline-flex";
+            });
+            thumbEl.addEventListener("mouseenter", e => {
+              if (thumbEl.dataset.loaded !== "1") return;
+              thumbPopupImg.src = thumbEl.currentSrc || thumbEl.dataset.currentSrc;
+              thumbPopup.style.display = "block";
+              positionPopup(e);
+            });
+            thumbEl.addEventListener("mousemove", positionPopup);
+            thumbEl.addEventListener("mouseleave", () => {
+              thumbPopup.style.display = "none";
+            });
+            bodyEl.appendChild(tr);
+          });
+        } else {
+          cardsWrap.innerHTML = "";
+          filtered.forEach(v => {
+            const card = document.createElement("article");
+            card.className = "card";
+            card.innerHTML = `
+              <div class="card-media">
+                <img alt="${escapeAttr(v.name)}" loading="lazy" />
+                <span class="card-fallback" style="display:none;">${escapeAttr(v.name)}<br>画像未設定</span>
+              </div>
+              <div class="card-body">
+                <div class="card-cat">${escapeAttr(v.category)}</div>
+                <div class="card-title">${escapeAttr(v.name)}</div>
+                <div class="card-meta">
+                  <span>${v.price != null ? v.price.toLocaleString() + " 万円" : "-"}</span>
+                  <span>${v.seats != null ? v.seats + "名" : "-"} / ${escapeAttr(v.trunk) || "-"}</span>
+                </div>
+              </div>
+            `;
+            const imgEl = card.querySelector(".card-media img");
+            const fbEl = card.querySelector(".card-fallback");
+            attachAutoImage(imgEl, getCandidateUrls(v), () => {
+              imgEl.style.display = "none";
+              fbEl.style.display = "inline";
+            });
+            cardsWrap.appendChild(card);
+          });
+        }
+      }
+
+      document.querySelectorAll(".view-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          viewMode = btn.dataset.view;
+          document.querySelectorAll(".view-btn").forEach(b => b.classList.toggle("active", b === btn));
+          renderView();
+        });
+      });
+
+      searchEl.addEventListener("input", renderView);
+      sortEl.addEventListener("change", () => {
+        const [key, dir] = sortEl.value.split("-");
+        sortKey = key || "default";
+        sortDir = dir === "desc" ? -1 : 1;
+        renderView();
+      });
+
+      document.querySelectorAll("th[data-sort]").forEach(th => {
+        th.addEventListener("click", () => {
+          const key = th.dataset.sort;
+          if (sortKey === key) {
+            sortDir *= -1;
+          } else {
+            sortKey = key;
+            sortDir = 1;
+          }
+          sortEl.value = "default";
+          renderView();
+        });
+      });
+
+      initBrandLogo();
+      renderTabs();
+      renderView();
+    })();
+  </script>
+</body>
+</html>
