@@ -43,36 +43,16 @@
     }
     .header-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
     .brand-logo-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 4px 12px 4px 6px;
-      border: 1px solid var(--border);
-      background: var(--paper);
-      border-radius: 4px;
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 4px 12px 4px 6px; border: 1px solid var(--border);
+      background: var(--paper); border-radius: 4px;
     }
-    .brand-logo-img {
-      height: 44px;
-      width: auto;
-      max-width: 140px;
-      object-fit: contain;
-      display: block;
-    }
+    .brand-logo-img { height: 44px; width: auto; max-width: 140px; object-fit: contain; display: block; }
     .brand-emblem {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 78px;
-      height: 44px;
-      padding: 0 10px;
-      background: var(--accent);
-      color: #fffaf0;
-      font-weight: bold;
-      font-size: 0.78rem;
-      letter-spacing: 0.04em;
-      border: 1px solid var(--ink);
-      border-radius: 3px;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 78px; height: 44px; padding: 0 10px;
+      background: var(--accent); color: #fffaf0; font-weight: bold;
+      font-size: 0.78rem; border: 1px solid var(--ink); border-radius: 3px; white-space: nowrap;
     }
     .brand-sub { font-size: 0.76rem; color: var(--muted); display: block; line-height: 1.2; margin-top: 2px; }
     .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -80,186 +60,76 @@
     .meta { color: var(--muted); font-size: 0.88rem; }
     .auth-only { display: none; }
     body.is-authed .auth-only { display: inline-flex; }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-      align-items: center;
-    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
     .filter-check {
-      display: inline-flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      border: 1px solid var(--border);
-      background: #fffdf8;
-      border-radius: 3px;
-      font-size: 0.86rem;
-      color: var(--ink);
-      cursor: pointer;
+      display: inline-flex; flex-direction: row; align-items: center; gap: 6px;
+      padding: 6px 10px; border: 1px solid var(--border); background: #fffdf8;
+      border-radius: 3px; font-size: 0.84rem; color: var(--ink); cursor: pointer;
     }
     .badge-td {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 3px;
-      font-size: 0.75rem;
-      font-weight: bold;
-      background: #2f5d3a;
-      color: #fffaf0;
-      white-space: nowrap;
+      display: inline-block; padding: 2px 7px; border-radius: 3px;
+      font-size: 0.75rem; font-weight: bold; background: #2f5d3a; color: #fffaf0; white-space: nowrap;
     }
-    .badge-td-off {
-      color: var(--muted);
-      font-size: 0.78rem;
-    }
+    .badge-td-off { color: var(--muted); font-size: 0.78rem; }
     input[type="search"], input[type="text"], input[type="number"], input[type="email"], input[type="password"], select, textarea {
-      padding: 7px 10px;
-      border: 1px solid var(--border);
-      background: #fffdf8;
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 0.9rem;
-      border-radius: 3px;
+      padding: 7px 10px; border: 1px solid var(--border); background: #fffdf8;
+      color: var(--ink); font-family: inherit; font-size: 0.9rem; border-radius: 3px;
     }
-    input[type="search"] { min-width: 240px; flex: 1; }
-    .view-switch {
-      display: inline-flex;
-      border: 1px solid var(--border);
-      background: var(--paper);
-      border-radius: 3px;
-      overflow: hidden;
-    }
-    .view-btn {
-      border: 0;
-      background: transparent;
-      color: var(--ink);
-      padding: 7px 13px;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 0.88rem;
-    }
+    input[type="search"] { min-width: 220px; flex: 1; }
+    .view-switch { display: inline-flex; border: 1px solid var(--border); background: var(--paper); border-radius: 3px; overflow: hidden; }
+    .view-btn { border: 0; background: transparent; color: var(--ink); padding: 7px 13px; cursor: pointer; font-family: inherit; font-size: 0.88rem; }
     .view-btn.active { background: var(--accent); color: #fffaf0; }
     .tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; }
-    .tab {
-      border: 1px solid var(--border);
-      background: var(--paper);
-      color: var(--ink);
-      padding: 4px 10px;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 0.8rem;
-      border-radius: 3px;
-    }
+    .tab { border: 1px solid var(--border); background: var(--paper); color: var(--ink); padding: 4px 10px; cursor: pointer; font-family: inherit; font-size: 0.8rem; border-radius: 3px; }
     .tab.active { background: var(--accent); color: #fffaf0; border-color: var(--accent); }
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      background: #fffdf9;
-    }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 4px; background: #fffdf9; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td {
-      padding: 6px 10px;
-      border-bottom: 1px solid #e5d8c3;
-      text-align: left;
-      white-space: nowrap;
-      vertical-align: middle;
-    }
-    th {
-      background: var(--paper-dark);
-      cursor: pointer;
-      user-select: none;
-      position: sticky;
-      top: 0;
-      z-index: 1;
-      font-size: 0.84rem;
-    }
+    th, td { padding: 6px 10px; border-bottom: 1px solid #e5d8c3; text-align: left; white-space: nowrap; vertical-align: middle; }
+    th { background: var(--paper-dark); cursor: pointer; user-select: none; position: sticky; top: 0; z-index: 1; font-size: 0.84rem; }
     tbody tr:hover { background: #f8f0df; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
-    .thumb {
-      width: 112px;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      background: var(--paper);
-      display: block;
-      cursor: zoom-in;
-    }
-    .thumb-empty {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 112px;
-      aspect-ratio: 16 / 9;
-      border: 1px dashed var(--border);
-      border-radius: 3px;
-      color: var(--muted);
-      font-size: 0.72rem;
-    }
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 12px;
-    }
-    .card {
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      background: #fffdf9;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .card-media {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #e9dec8;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--muted);
-      font-size: 0.82rem;
-      overflow: hidden;
-    }
+    .thumb { width: 112px; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--border); border-radius: 3px; background: var(--paper); display: block; cursor: zoom-in; }
+    .thumb-empty { display: inline-flex; align-items: center; justify-content: center; width: 112px; aspect-ratio: 16 / 9; border: 1px dashed var(--border); border-radius: 3px; color: var(--muted); font-size: 0.72rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+    .card { border: 1px solid var(--border); border-radius: 4px; background: #fffdf9; display: flex; flex-direction: column; overflow: hidden; }
+    .card:hover { box-shadow: 0 6px 16px rgba(42, 33, 24, 0.14); }
+    .card-media { width: 100%; aspect-ratio: 16 / 9; background: #e9dec8; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.82rem; overflow: hidden; }
     .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
     .card-body { padding: 10px 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
     .card-cat { font-size: 0.72rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .card-title { font-weight: bold; font-size: 0.96rem; }
-    .card-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.84rem;
-      border-top: 1px solid #ede2ce;
-      padding-top: 6px;
-      margin-top: auto;
-    }
-    .btn {
-      padding: 7px 14px;
-      border: 1px solid var(--accent);
-      border-radius: 3px;
-      background: var(--accent);
-      color: #fffaf0;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 0.88rem;
-    }
+    .card-meta { display: flex; justify-content: space-between; font-size: 0.84rem; border-top: 1px solid #ede2ce; padding-top: 6px; margin-top: auto; }
+    .btn { padding: 7px 14px; border: 1px solid var(--accent); border-radius: 3px; background: var(--accent); color: #fffaf0; cursor: pointer; font-family: inherit; font-size: 0.88rem; }
     .btn-sub { background: #fffdf8; color: var(--ink); border-color: var(--border); }
     .btn-danger { background: #8f2d22; border-color: #8f2d22; color: #fffaf0; }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(25, 19, 13, 0.55);
-      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(25, 19, 13, 0.55); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
     .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 560px; max-height: 90vh; overflow: auto;
-      background: var(--paper); border: 2px solid var(--border); border-radius: 6px; padding: 20px;
-    }
+    .modal { width: 100%; max-width: 560px; max-height: 90vh; overflow: auto; background: var(--paper); border: 2px solid var(--border); border-radius: 6px; padding: 20px; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .form-grid .full { grid-column: 1 / -1; }
     label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); }
+
+    /* ホバー用フルカスタム計算ツールチップ */
+    .custom-tooltip {
+      position: fixed;
+      z-index: 100;
+      pointer-events: none;
+      display: none;
+      min-width: 240px;
+      max-width: 320px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: rgba(34, 25, 18, 0.96);
+      color: #fffaf0;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+    .custom-tooltip.open { display: block; }
+    .tt-title { font-weight: bold; font-size: 0.9rem; border-bottom: 1px solid rgba(255,250,240,0.2); padding-bottom: 4px; margin-bottom: 6px; }
+    .tt-total { font-size: 1.05rem; font-weight: bold; color: #ffd39b; margin-top: 6px; }
+    .tt-sub { font-size: 0.74rem; color: #d8cbb8; margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -289,6 +159,18 @@
         <input id="testDriveOnly" type="checkbox" />
         試乗可のみ
       </label>
+      <label class="filter-check" title="フルカスタム計算にターボを含める">
+        <input id="includeTurbo" type="checkbox" checked />
+        ターボ込
+      </label>
+      <label class="filter-check" title="フルカスタム計算に車両用アーマー（¥15,000,000）を含める">
+        <input id="includeArmor" type="checkbox" />
+        アーマー込
+      </label>
+      <label class="filter-check" title="フルカスタム計算に劣化抑制Lv3×5種（¥5,000,000）を含める">
+        <input id="includeWear" type="checkbox" />
+        劣化抑制Lv3込
+      </label>
       <select id="sortSelect">
         <option value="default">台帳順</option>
         <option value="price-asc">価格：安い順</option>
@@ -305,6 +187,8 @@
     <div class="tabs" id="categoryTabs"></div>
     <div id="catalogContainer"></div>
   </div>
+
+  <div class="custom-tooltip" id="customTooltip"></div>
 
   <!-- 車両編集モーダル -->
   <div class="modal-backdrop" id="vehicleModal">
@@ -365,6 +249,14 @@
     const SUPABASE_KEY = "sb_publishable_UCv6VNKCcDX5adYaGggY2g_gTDOAZUa";
     const BUCKET_NAME = "vehicle-images";
 
+    // スクショ準拠の単価表
+    const ENGINE_PRICES = { 1: 10000000, 2: 20000000, 3: 30000000, 4: 40000000, 5: 50000000 };
+    const BRAKE_PRICES  = { 1: 100000, 2: 1000000, 3: 3000000 };
+    const TRANS_PRICES  = { 1: 10000000, 2: 20000000, 3: 30000000, 4: 40000000 };
+    const TURBO_PRICE   = 10000000;
+    const ARMOR_PRICE   = 15000000;
+    const WEAR_LV3_ALL  = 5000000; // 5種 × ¥1,000,000
+
     const CATEGORY_ORDER = [
       "コンパクト", "SUV", "オフロード", "クラシックスポーツ", "セダン", "スポーツ",
       "スーパーカー", "バイク", "バン", "トラック", "ドリフト", "その他",
@@ -386,6 +278,7 @@
     const statusText = document.getElementById("statusText");
     const catalogContainer = document.getElementById("catalogContainer");
     const categoryTabs = document.getElementById("categoryTabs");
+    const tooltip = document.getElementById("customTooltip");
 
     function setStatus(msg) { statusText.textContent = msg; }
     function escapeHtml(str = "") {
@@ -393,15 +286,79 @@
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
     }
+    function formatYen(n) {
+      return "¥" + Number(n || 0).toLocaleString();
+    }
     function getImgSrc(v) {
       if (v.image && v.image.trim()) return v.image.trim();
       const safeName = String(v.name || "").replace(/[\\/:*?"<>|]/g, "");
       return `./images/${encodeURIComponent(safeName)}.png`;
     }
     function renderTestDriveBadge(v) {
-      return v.test_drive
-        ? `<span class="badge-td">試乗可</span>`
-        : `<span class="badge-td-off">-</span>`;
+      return v.test_drive ? `<span class="badge-td">試乗可</span>` : `<span class="badge-td-off">-</span>`;
+    }
+
+    function calcFullCustom(v) {
+      const engLv = Number(v.engine) || 0;
+      const brkLv = Number(v.brake) || 0;
+      const trnLv = Number(v.trans) || 0;
+
+      const engCost = ENGINE_PRICES[engLv] || 0;
+      const brkCost = BRAKE_PRICES[brkLv] || 0;
+      const trnCost = TRANS_PRICES[trnLv] || 0;
+
+      const useTurbo = document.getElementById("includeTurbo").checked;
+      const useArmor = document.getElementById("includeArmor").checked;
+      const useWear  = document.getElementById("includeWear").checked;
+
+      const turboCost = useTurbo ? TURBO_PRICE : 0;
+      const armorCost = useArmor ? ARMOR_PRICE : 0;
+      const wearCost  = useWear  ? WEAR_LV3_ALL : 0;
+
+      const total = engCost + brkCost + trnCost + turboCost + armorCost + wearCost;
+      const parts = [
+        engLv ? `ENG${engLv}` : null,
+        brkLv ? `BRK${brkLv}` : null,
+        trnLv ? `TRN${trnLv}` : null,
+        useTurbo ? "ターボ" : null,
+        useArmor ? "アーマー" : null,
+        useWear ? "劣化Lv3×5" : null
+      ].filter(Boolean);
+
+      return { total, partsText: parts.length ? parts.join(" / ") : "対象パーツなし" };
+    }
+
+    function positionTooltip(clientX, clientY) {
+      const pad = 14;
+      const rect = tooltip.getBoundingClientRect();
+      let left = clientX + pad;
+      let top = clientY + pad;
+      if (left + rect.width > window.innerWidth - 8) left = clientX - rect.width - pad;
+      if (top + rect.height > window.innerHeight - 8) top = clientY - rect.height - pad;
+      tooltip.style.left = Math.max(8, left) + "px";
+      tooltip.style.top = Math.max(8, top) + "px";
+    }
+
+    function bindHoverCalc() {
+      const targets = catalogContainer.querySelectorAll("[data-vid]");
+      targets.forEach(el => {
+        const id = Number(el.dataset.vid);
+        const v = vehicles.find(x => x.id === id);
+        if (!v) return;
+        el.addEventListener("mouseenter", (e) => {
+          const calc = calcFullCustom(v);
+          tooltip.innerHTML = `
+            <div class="tt-title">${escapeHtml(v.name)}（フルカスタム試算）</div>
+            <div>内訳: ${escapeHtml(calc.partsText)}</div>
+            <div class="tt-total">${formatYen(calc.total)}</div>
+            <div class="tt-sub">※上部のチェックでアーマー・劣化抑制を切替</div>
+          `;
+          tooltip.classList.add("open");
+          positionTooltip(e.clientX, e.clientY);
+        });
+        el.addEventListener("mousemove", (e) => positionTooltip(e.clientX, e.clientY));
+        el.addEventListener("mouseleave", () => tooltip.classList.remove("open"));
+      });
     }
 
     async function refreshAuth() {
@@ -469,7 +426,7 @@
                 ${list.map(v => {
                   const src = getImgSrc(v);
                   return `
-                  <tr>
+                  <tr data-vid="${v.id}">
                     <td><img class="thumb" src="${escapeHtml(src)}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" onclick="openPreview('${escapeHtml(src)}')"><span class="thumb-empty" style="display:none;">No Image</span></td>
                     <td>${escapeHtml(v.category)}</td>
                     <td>${escapeHtml(v.name)}</td>
@@ -490,12 +447,13 @@
               </tbody>
             </table>
           </div>`;
+        bindHoverCalc();
         return;
       }
       catalogContainer.innerHTML = `<div class="cards">${list.map(v => {
         const src = getImgSrc(v);
         return `
-        <article class="card">
+        <article class="card" data-vid="${v.id}">
           <div class="card-media">
             <img src="${escapeHtml(src)}" alt="${escapeHtml(v.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" onclick="openPreview('${escapeHtml(src)}')">
             <span style="display:none;">No Image</span>
@@ -519,6 +477,7 @@
           </div>
         </article>`;
       }).join("")}</div>`;
+      bindHoverCalc();
     }
 
     window.openPreview = (url) => {
@@ -623,6 +582,9 @@
     document.getElementById("closePreviewModal").onclick = () => document.getElementById("previewModal").classList.remove("open");
     document.getElementById("searchInput").oninput = renderCatalog;
     document.getElementById("testDriveOnly").onchange = renderCatalog;
+    document.getElementById("includeTurbo").onchange = renderCatalog;
+    document.getElementById("includeArmor").onchange = renderCatalog;
+    document.getElementById("includeWear").onchange = renderCatalog;
     document.getElementById("sortSelect").onchange = renderCatalog;
     document.getElementById("btnTable").onclick = () => {
       isTableView = true;
