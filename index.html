@@ -53,7 +53,7 @@
     .meta { color: var(--muted); font-size: 0.88rem; }
     .auth-only { display: none; }
     body.is-authed .auth-only { display: inline-flex; }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
     .filter-check {
       display: inline-flex; flex-direction: row; align-items: center; gap: 6px;
       padding: 6px 10px; border: 1px solid var(--border); background: #fffdf8;
@@ -68,13 +68,23 @@
       padding: 7px 10px; border: 1px solid var(--border); background: #fffdf8;
       color: var(--ink); font-family: inherit; font-size: 0.9rem; border-radius: 3px;
     }
-    input[type="search"] { min-width: 240px; flex: 1; }
+    input[type="search"] { min-width: 220px; flex: 1; }
     .view-switch { display: inline-flex; border: 1px solid var(--border); background: var(--paper); border-radius: 3px; overflow: hidden; }
     .view-btn { border: 0; background: transparent; color: var(--ink); padding: 7px 13px; cursor: pointer; font-family: inherit; font-size: 0.88rem; }
     .view-btn.active { background: var(--accent); color: #fffaf0; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; }
-    .tab { border: 1px solid var(--border); background: var(--paper); color: var(--ink); padding: 4px 10px; cursor: pointer; font-family: inherit; font-size: 0.8rem; border-radius: 3px; }
+
+    /* カテゴリタブは1行横スクロール */
+    .tabs {
+      display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px;
+      padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: thin;
+    }
+    .tab {
+      flex: 0 0 auto; white-space: nowrap;
+      border: 1px solid var(--border); background: var(--paper); color: var(--ink);
+      padding: 5px 12px; cursor: pointer; font-family: inherit; font-size: 0.82rem; border-radius: 3px;
+    }
     .tab.active { background: var(--accent); color: #fffaf0; border-color: var(--accent); }
+
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 4px; background: #fffdf9; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td { padding: 6px 10px; border-bottom: 1px solid #e5d8c3; text-align: left; white-space: nowrap; vertical-align: middle; }
@@ -83,14 +93,15 @@
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .thumb { width: 112px; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--border); border-radius: 3px; background: var(--paper); display: block; cursor: zoom-in; }
     .thumb-empty { display: inline-flex; align-items: center; justify-content: center; width: 112px; aspect-ratio: 16 / 9; border: 1px dashed var(--border); border-radius: 3px; color: var(--muted); font-size: 0.72rem; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-    .card { border: 1px solid var(--border); border-radius: 4px; background: #fffdf9; display: flex; flex-direction: column; overflow: hidden; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+    .card { border: 1px solid var(--border); border-radius: 4px; background: #fffdf9; display: flex; flex-direction: column; overflow: hidden; transition: transform 0.12s ease, box-shadow 0.12s ease; }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(42, 33, 24, 0.12); }
     .card-media { width: 100%; aspect-ratio: 16 / 9; background: #e9dec8; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.82rem; overflow: hidden; }
     .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
     .card-body { padding: 10px 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
     .card-cat { font-size: 0.72rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .card-title { font-weight: bold; font-size: 0.96rem; }
-    .card-meta { display: flex; justify-content: space-between; font-size: 0.84rem; border-top: 1px solid #ede2ce; padding-top: 6px; margin-top: auto; }
+    .card-title { font-weight: bold; font-size: 0.98rem; }
+    .card-meta { display: flex; justify-content: space-between; font-size: 0.86rem; border-top: 1px solid #ede2ce; padding-top: 6px; margin-top: auto; }
     .btn { padding: 7px 14px; border: 1px solid var(--accent); border-radius: 3px; background: var(--accent); color: #fffaf0; cursor: pointer; font-family: inherit; font-size: 0.88rem; }
     .btn-sub { background: #fffdf8; color: var(--ink); border-color: var(--border); }
     .btn-danger { background: #8f2d22; border-color: #8f2d22; color: #fffaf0; }
@@ -102,21 +113,11 @@
     .form-grid .full { grid-column: 1 / -1; }
     label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); }
 
-    /* ホバー用フルカスタム計算ツールチップ */
     #fullCustomTooltip {
-      position: fixed;
-      z-index: 90;
-      display: none;
-      pointer-events: none;
-      min-width: 270px;
-      max-width: 340px;
-      background: #241b13;
-      color: #fffaf0;
-      border: 1px solid #c9a878;
-      border-radius: 6px;
-      padding: 10px 12px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
-      font-size: 0.8rem;
+      position: fixed; z-index: 90; display: none; pointer-events: none;
+      min-width: 270px; max-width: 340px; background: #241b13; color: #fffaf0;
+      border: 1px solid #c9a878; border-radius: 6px; padding: 10px 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35); font-size: 0.8rem;
     }
     .tt-title { font-weight: bold; font-size: 0.9rem; border-bottom: 1px solid rgba(255,250,240,0.2); padding-bottom: 4px; margin-bottom: 6px; }
     .tt-row { display: flex; justify-content: space-between; gap: 10px; margin: 2px 0; }
@@ -149,6 +150,9 @@
 
     <div class="controls">
       <input id="searchInput" type="search" placeholder="車名・カテゴリ・備考で検索..." />
+      <select id="makerSelect" title="メーカー別絞り込み">
+        <option value="ALL">メーカー：すべて</option>
+      </select>
       <label class="filter-check">
         <input id="testDriveOnly" type="checkbox" />
         試乗可のみ
@@ -161,8 +165,8 @@
         <option value="name-asc">車名：A→Z</option>
       </select>
       <div class="view-switch">
-        <button type="button" class="view-btn active" id="btnTable">表表示</button>
-        <button type="button" class="view-btn" id="btnCards">カード表示</button>
+        <button type="button" class="view-btn" id="btnTable">表表示</button>
+        <button type="button" class="view-btn active" id="btnCards">カード表示</button>
       </div>
     </div>
 
@@ -289,12 +293,14 @@
     const HARNESS_PRICE = 1000000;
     const ARMOR_PRICE = 15000000;
     const TURBO_PRICE = 10000000;
-    const WEAR_LV3_ALL = 5000000; // 5種 x ¥1,000,000
+    const WEAR_LV3_ALL = 5000000;
 
-    const CATEGORY_ORDER = [
+    const MAIN_CATEGORIES = [
       "コンパクト", "SUV", "オフロード", "クラシックスポーツ", "セダン", "スポーツ",
-      "スーパーカー", "バイク", "バン", "トラック", "ドリフト", "その他",
-      "RACE", "AMERICAN_CAD", "AMERICAN_CHE", "AMERICAN_D", "AMERICAN_F",
+      "スーパーカー", "バイク", "バン", "トラック", "ドリフト", "その他", "RACE"
+    ];
+    const MAKER_CATEGORIES = [
+      "AMERICAN_CAD", "AMERICAN_CHE", "AMERICAN_D", "AMERICAN_F",
       "AMERICAN_P", "AMERICAN_PLY", "BRITISH_A", "BRITISH_B", "BRITISH_L",
       "BRITISH_M", "BRITISH_MI", "BRITISH_N", "BRITISH_R", "DUBAI_W", "DUBAI_D",
       "FRANCE_A", "FRANCE_B", "FRANCE_P", "GERMAN_A", "GERMAN_AP", "GERMAN_B",
@@ -306,12 +312,14 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     let vehicles = [];
     let activeCategory = "ALL";
-    let isTableView = true;
+    let activeMaker = "ALL";
+    let isTableView = false;
     let currentUser = null;
 
     const statusText = document.getElementById("statusText");
     const catalogContainer = document.getElementById("catalogContainer");
     const categoryTabs = document.getElementById("categoryTabs");
+    const makerSelect = document.getElementById("makerSelect");
     const tooltip = document.getElementById("fullCustomTooltip");
 
     function setStatus(msg) { statusText.textContent = msg; }
@@ -358,7 +366,7 @@
       if (!v) return;
       const c = calcVehicleFullCustom(v);
       tooltip.innerHTML = `
-        <div class="tt-title">${escapeHtml(v.name)}（フルカスタム込み）</div>
+        <div class="tt-title">${escapeHtml(v.name)}（フルカスタム目安）</div>
         <div class="tt-row"><span>車体代</span><span>${v.price != null ? yen(c.bodyPrice) : "未設定"}</span></div>
         <div class="tt-row"><span>エンジン Lv.${c.engLv}</span><span>${yen(c.engPrice)}</span></div>
         <div class="tt-row"><span>ブレーキ Lv.${c.brkLv}</span><span>${yen(c.brkPrice)}</span></div>
@@ -389,6 +397,7 @@
       if (error) { setStatus("取得エラー: " + error.message); return; }
       vehicles = data || [];
       renderTabs();
+      renderMakerSelect();
       renderCatalog();
       populateCalcSelect();
       setStatus(`${currentUser ? "編集モード" : "閲覧モード"} / ${vehicles.length}件`);
@@ -396,15 +405,41 @@
 
     function renderTabs() {
       const present = new Set(vehicles.map(v => v.category).filter(Boolean));
-      const ordered = CATEGORY_ORDER.filter(c => present.has(c));
-      const extras = [...present].filter(c => !CATEGORY_ORDER.includes(c));
-      const cats = ["ALL", ...ordered, ...extras];
+      const mainOrdered = MAIN_CATEGORIES.filter(c => present.has(c));
+      const extraMains = [...present].filter(c => !MAIN_CATEGORIES.includes(c) && !MAKER_CATEGORIES.includes(c));
+      const cats = ["ALL", ...mainOrdered, ...extraMains];
       categoryTabs.innerHTML = cats.map(c =>
         `<button class="tab ${c === activeCategory ? "active" : ""}" data-cat="${escapeHtml(c)}">${c === "ALL" ? "すべて" : escapeHtml(c)}</button>`
       ).join("");
       categoryTabs.querySelectorAll(".tab").forEach(btn => {
-        btn.onclick = () => { activeCategory = btn.dataset.cat; renderTabs(); renderCatalog(); };
+        btn.onclick = () => {
+          activeCategory = btn.dataset.cat;
+          renderTabs();
+          renderCatalog();
+        };
       });
+    }
+
+    function renderMakerSelect() {
+      const present = new Set(vehicles.map(v => v.category).filter(Boolean));
+      const makers = MAKER_CATEGORIES.filter(c => present.has(c));
+      const groups = [
+        ["アメリカ", makers.filter(c => c.startsWith("AMERICAN_"))],
+        ["イギリス", makers.filter(c => c.startsWith("BRITISH_"))],
+        ["ドバイ", makers.filter(c => c.startsWith("DUBAI_"))],
+        ["フランス", makers.filter(c => c.startsWith("FRANCE_"))],
+        ["ドイツ", makers.filter(c => c.startsWith("GERMAN_"))],
+        ["イタリア", makers.filter(c => c.startsWith("ITALY_"))],
+        ["日本", makers.filter(c => c.startsWith("JAPAN_"))],
+        ["スウェーデン", makers.filter(c => c.startsWith("SWEDEN_"))]
+      ].filter(([, list]) => list.length > 0);
+
+      makerSelect.innerHTML = `<option value="ALL">メーカー：すべて</option>` + groups.map(([label, list]) =>
+        `<optgroup label="${escapeHtml(label)}">${list.map(c =>
+          `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`
+        ).join("")}</optgroup>`
+      ).join("");
+      makerSelect.value = activeMaker;
     }
 
     function getFilteredVehicles() {
@@ -412,10 +447,11 @@
       const tdOnly = document.getElementById("testDriveOnly").checked;
       const sort = document.getElementById("sortSelect").value;
       const list = vehicles.filter(v => {
-        const catOk = activeCategory === "ALL" || v.category === activeCategory;
+        const makerOk = activeMaker === "ALL" || v.category === activeMaker;
+        const catOk = activeMaker !== "ALL" || activeCategory === "ALL" || v.category === activeCategory;
         const tdOk = !tdOnly || Boolean(v.test_drive);
         const qOk = !q || `${v.name} ${v.category} ${v.note || ""}`.toLowerCase().includes(q);
-        return catOk && tdOk && qOk;
+        return makerOk && catOk && tdOk && qOk;
       });
       if (sort === "price-asc") list.sort((a, b) => (a.price ?? 1e9) - (b.price ?? 1e9));
       else if (sort === "price-desc") list.sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
@@ -663,6 +699,10 @@
     document.getElementById("closeLoginModal").onclick = () => document.getElementById("loginModal").classList.remove("open");
     document.getElementById("closePreviewModal").onclick = () => document.getElementById("previewModal").classList.remove("open");
     document.getElementById("searchInput").oninput = renderCatalog;
+    makerSelect.onchange = (e) => {
+      activeMaker = e.target.value;
+      renderCatalog();
+    };
     document.getElementById("testDriveOnly").onchange = renderCatalog;
     document.getElementById("sortSelect").onchange = renderCatalog;
     document.getElementById("btnTable").onclick = () => {
