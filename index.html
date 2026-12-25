@@ -380,7 +380,7 @@
       vehicles = data || [];
       renderTabs();
       renderCatalog();
-      setStatus(`${currentUser ? "編集モード (" + currentUser.email + ")" : "閲覧モード"} / ${vehicles.length}件`);
+      setStatus(`${currentUser ? "編集モード" : "閲覧モード"} / ${vehicles.length}件`);
     }
 
     function renderTabs() {
