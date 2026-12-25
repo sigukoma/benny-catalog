@@ -43,9 +43,13 @@
     }
     .header-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
     .brand-logo-wrap {
-      display: inline-flex; align-items: center; gap: 10px;
-      padding: 4px 12px 4px 6px; border: 1px solid var(--border);
-      background: var(--paper); border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 12px 4px 6px;
+      border: 1px solid var(--border);
+      background: var(--paper);
+      border-radius: 4px;
     }
     .brand-logo-img { height: 44px; width: auto; max-width: 140px; object-fit: contain; display: block; }
     .brand-emblem {
@@ -64,7 +68,7 @@
     .filter-check {
       display: inline-flex; flex-direction: row; align-items: center; gap: 6px;
       padding: 6px 10px; border: 1px solid var(--border); background: #fffdf8;
-      border-radius: 3px; font-size: 0.84rem; color: var(--ink); cursor: pointer;
+      border-radius: 3px; font-size: 0.86rem; color: var(--ink); cursor: pointer;
     }
     .badge-td {
       display: inline-block; padding: 2px 7px; border-radius: 3px;
@@ -75,7 +79,7 @@
       padding: 7px 10px; border: 1px solid var(--border); background: #fffdf8;
       color: var(--ink); font-family: inherit; font-size: 0.9rem; border-radius: 3px;
     }
-    input[type="search"] { min-width: 220px; flex: 1; }
+    input[type="search"] { min-width: 240px; flex: 1; }
     .view-switch { display: inline-flex; border: 1px solid var(--border); background: var(--paper); border-radius: 3px; overflow: hidden; }
     .view-btn { border: 0; background: transparent; color: var(--ink); padding: 7px 13px; cursor: pointer; font-family: inherit; font-size: 0.88rem; }
     .view-btn.active { background: var(--accent); color: #fffaf0; }
@@ -92,7 +96,6 @@
     .thumb-empty { display: inline-flex; align-items: center; justify-content: center; width: 112px; aspect-ratio: 16 / 9; border: 1px dashed var(--border); border-radius: 3px; color: var(--muted); font-size: 0.72rem; }
     .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
     .card { border: 1px solid var(--border); border-radius: 4px; background: #fffdf9; display: flex; flex-direction: column; overflow: hidden; }
-    .card:hover { box-shadow: 0 6px 16px rgba(42, 33, 24, 0.14); }
     .card-media { width: 100%; aspect-ratio: 16 / 9; background: #e9dec8; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.82rem; overflow: hidden; }
     .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
     .card-body { padding: 10px 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
@@ -100,36 +103,52 @@
     .card-title { font-weight: bold; font-size: 0.96rem; }
     .card-meta { display: flex; justify-content: space-between; font-size: 0.84rem; border-top: 1px solid #ede2ce; padding-top: 6px; margin-top: auto; }
     .btn { padding: 7px 14px; border: 1px solid var(--accent); border-radius: 3px; background: var(--accent); color: #fffaf0; cursor: pointer; font-family: inherit; font-size: 0.88rem; }
+    .btn-sm { padding: 4px 9px; font-size: 0.78rem; }
     .btn-sub { background: #fffdf8; color: var(--ink); border-color: var(--border); }
     .btn-danger { background: #8f2d22; border-color: #8f2d22; color: #fffaf0; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(25, 19, 13, 0.55); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
     .modal-backdrop.open { display: flex; }
     .modal { width: 100%; max-width: 560px; max-height: 90vh; overflow: auto; background: var(--paper); border: 2px solid var(--border); border-radius: 6px; padding: 20px; }
+    .modal-wide { max-width: 1040px; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .form-grid .full { grid-column: 1 / -1; }
     label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); }
 
-    /* ホバー用フルカスタム計算ツールチップ */
-    .custom-tooltip {
+    /* ホバーツールチップ（車体代込みフルカスタム） */
+    .hover-tip {
       position: fixed;
-      z-index: 100;
+      z-index: 80;
       pointer-events: none;
       display: none;
-      min-width: 245px;
-      max-width: 330px;
-      padding: 10px 12px;
-      border-radius: 6px;
-      border: 1px solid var(--accent);
-      background: rgba(34, 25, 18, 0.96);
+      min-width: 260px;
+      max-width: 340px;
+      background: #231a12;
       color: #fffaf0;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-      font-size: 0.82rem;
-      line-height: 1.45;
+      border: 1px solid #d4b98c;
+      border-radius: 6px;
+      padding: 10px 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      font-size: 0.8rem;
     }
-    .custom-tooltip.open { display: block; }
-    .tt-title { font-weight: bold; font-size: 0.9rem; border-bottom: 1px solid rgba(255,250,240,0.2); padding-bottom: 4px; margin-bottom: 6px; }
-    .tt-total { font-size: 1.05rem; font-weight: bold; color: #ffd39b; margin-top: 6px; }
-    .tt-sub { font-size: 0.74rem; color: #d8cbb8; margin-top: 2px; }
+    .hover-tip.open { display: block; }
+    .hover-tip-title { font-weight: bold; font-size: 0.9rem; margin-bottom: 6px; border-bottom: 1px solid rgba(255,250,240,0.2); padding-bottom: 4px; }
+    .hover-tip-row { display: flex; justify-content: space-between; gap: 10px; margin: 2px 0; }
+    .hover-tip-total { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(255,250,240,0.3); font-weight: bold; color: #f6d59e; font-size: 0.92rem; }
+
+    /* パフォーマンスカスタム計算モーダル */
+    .calc-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .calc-layout { display: grid; grid-template-columns: 1.65fr 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 860px) { .calc-layout { grid-template-columns: 1fr; } }
+    .calc-sec { background: #fffdf9; border: 1px solid var(--border); border-radius: 4px; margin-bottom: 10px; overflow: hidden; }
+    .calc-sec-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--paper-dark); font-weight: bold; font-size: 0.9rem; }
+    .calc-badge { font-size: 0.74rem; font-weight: normal; padding: 2px 7px; border-radius: 3px; border: 1px solid var(--border); background: #fffdf8; color: var(--ink); }
+    .calc-row { display: grid; grid-template-columns: 28px 1fr 125px 115px; gap: 8px; align-items: center; padding: 6px 12px; border-top: 1px solid #ede2ce; font-size: 0.86rem; cursor: pointer; }
+    .calc-row:hover { background: #f8f0df; }
+    .calc-row.checked { background: #f3e4cf; font-weight: bold; }
+    .calc-memo-card { background: #fffdf9; border: 1px solid var(--border); border-radius: 4px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.82rem; }
+    .calc-memo-title { font-weight: bold; color: var(--accent); margin-bottom: 4px; }
+    .calc-footer { position: sticky; bottom: -20px; background: var(--paper); border-top: 2px solid var(--border); padding: 12px 4px 4px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .calc-total { font-size: 1.15rem; font-weight: bold; color: var(--accent); }
   </style>
 </head>
 <body>
@@ -147,6 +166,7 @@
         <div class="meta" id="statusText">読み込み中...</div>
       </div>
       <div class="header-actions">
+        <button type="button" class="btn btn-sub" id="openCalcBtn">カスタム計算</button>
         <button type="button" class="btn auth-only" id="addVehicleBtn">＋ 車両追加</button>
         <button type="button" class="btn btn-sub" id="loginBtn">メンバーログイン</button>
         <button type="button" class="btn btn-sub auth-only" id="logoutBtn">ログアウト</button>
@@ -155,22 +175,8 @@
 
     <div class="controls">
       <input id="searchInput" type="search" placeholder="車名・カテゴリ・備考で検索..." />
-      <label class="filter-check">
-        <input id="testDriveOnly" type="checkbox" />
-        試乗可のみ
-      </label>
-      <label class="filter-check" title="合計に車両本体価格（万円×10,000）を含める">
-        <input id="includeBodyPrice" type="checkbox" />
-        車体代込
-      </label>
-      <label class="filter-check" title="フルカスタム計算に車両用アーマー（¥15,000,000）を含める">
-        <input id="includeArmor" type="checkbox" />
-        アーマー込
-      </label>
-      <label class="filter-check" title="フルカスタム計算に劣化抑制Lv3×5種（¥5,000,000）を含める">
-        <input id="includeWear" type="checkbox" />
-        劣化抑制Lv3込
-      </label>
+      <label class="filter-check"><input id="testDriveOnly" type="checkbox" /> 試乗可のみ</label>
+      <label class="filter-check"><input id="hoverTipEnabled" type="checkbox" checked /> ホバー見積</label>
       <select id="sortSelect">
         <option value="default">台帳順</option>
         <option value="price-asc">価格：安い順</option>
@@ -188,7 +194,69 @@
     <div id="catalogContainer"></div>
   </div>
 
-  <div class="custom-tooltip" id="customTooltip"></div>
+  <!-- ホバー見積ツールチップ -->
+  <div class="hover-tip" id="hoverTip"></div>
+
+  <!-- カスタム計算モーダル -->
+  <div class="modal-backdrop" id="calcModal">
+    <div class="modal modal-wide">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <h2 style="margin:0;">パフォーマンスカスタム計算</h2>
+        <button type="button" class="btn btn-sub btn-sm" id="closeCalcModal">閉じる</button>
+      </div>
+
+      <div class="calc-toolbar">
+        <button type="button" class="btn btn-sm" id="presetFullBtn">フルカスタム一括</button>
+        <button type="button" class="btn btn-sub btn-sm" id="presetDegBtn">劣化抑制Lv3一式</button>
+        <label class="filter-check"><input id="calcSingleMode" type="checkbox" checked /> 同系統1つ選択</label>
+        <label class="filter-check"><input id="calcSelectedOnly" type="checkbox" /> 選択中のみ表示</label>
+        <label class="filter-check"><input id="calcIncludeBody" type="checkbox" checked /> 車体代込み</label>
+        <input id="calcSearch" type="search" placeholder="パーツ名で検索..." style="min-width:160px; flex:1;" />
+        <button type="button" class="btn btn-sub btn-sm" id="calcResetBtn">選択リセット</button>
+      </div>
+
+      <div class="calc-layout">
+        <div id="calcPartsList"></div>
+        <div>
+          <div class="calc-memo-card">
+            <div class="calc-memo-title">トランスミッション</div>
+            特徴：加速がよくなり、ギアの切り替わりやエンジンのつながりが早くなります[cite: 10]。<br />
+            注意：車種によって最高速度が下がる場合があります[cite: 10]。
+          </div>
+          <div class="calc-memo-card">
+            <div class="calc-memo-title">ターボ</div>
+            特徴：加速力が大幅にアップします[cite: 10]。<br />
+            注意：車体が少し重くなります[cite: 10]。
+          </div>
+          <div class="calc-memo-card">
+            <div class="calc-memo-title">アンチラグ</div>
+            特徴：アクセルを離したときに爆音と炎が出ます[cite: 10]。<br />
+            注意：車体が少し重くなります[cite: 10]。
+          </div>
+          <div class="calc-memo-card">
+            <div class="calc-memo-title">サスペンション</div>
+            特徴：ドリフト仕様向け[cite: 10]。<br />
+            注意：グリップ走行にはあまり使いません[cite: 10, 11]。
+          </div>
+          <div class="calc-memo-card">
+            <div class="calc-memo-title">劣化抑制パーツ（5種）</div>
+            特徴：車両の劣化を抑えて長持ちさせます[cite: 11]。<br />
+            注意：取り付けると車体が少し重くなります[cite: 11]。
+          </div>
+        </div>
+      </div>
+
+      <div class="calc-footer">
+        <div>
+          <div class="meta" id="calcTargetLabel">対象車両：未選択</div>
+          <div class="calc-total" id="calcTotalText">合計：¥0</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sub" id="copyQuoteBtn">見積をコピー</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- 車両編集モーダル -->
   <div class="modal-backdrop" id="vehicleModal">
@@ -249,13 +317,6 @@
     const SUPABASE_KEY = "sb_publishable_UCv6VNKCcDX5adYaGggY2g_gTDOAZUa";
     const BUCKET_NAME = "vehicle-images";
 
-    const ENGINE_PRICES = { 1: 10000000, 2: 20000000, 3: 30000000, 4: 40000000, 5: 50000000 };
-    const BRAKE_PRICES  = { 1: 100000, 2: 1000000, 3: 3000000 };
-    const TRANS_PRICES  = { 1: 10000000, 2: 20000000, 3: 30000000, 4: 40000000 };
-    const TURBO_PRICE   = 10000000;
-    const ARMOR_PRICE   = 15000000;
-    const WEAR_LV3_ALL  = 5000000; // 5種 × ¥1,000,000
-
     const CATEGORY_ORDER = [
       "コンパクト", "SUV", "オフロード", "クラシックスポーツ", "セダン", "スポーツ",
       "スーパーカー", "バイク", "バン", "トラック", "ドリフト", "その他",
@@ -268,25 +329,110 @@
       "JAPAN_SUB", "JAPAN_SUZ", "JAPAN_T", "SWEDEN_K", "SWEDEN_V"
     ];
 
+    const PART_SECTIONS = [
+      {
+        id: "engine", title: "エンジン", mode: "single",
+        items: [
+          { id: "eng_1", name: "エンジン 1", price: 10000000, lv: 1 },
+          { id: "eng_2", name: "エンジン 2", price: 20000000, lv: 2 },
+          { id: "eng_3", name: "エンジン 3", price: 30000000, lv: 3 },
+          { id: "eng_4", name: "エンジン 4", price: 40000000, lv: 4 },
+          { id: "eng_5", name: "エンジン 5", price: 50000000, lv: 5 }
+        ]
+      },
+      {
+        id: "brake", title: "ブレーキ", mode: "single",
+        items: [
+          { id: "brk_1", name: "ブレーキ 1", price: 100000, lv: 1 },
+          { id: "brk_2", name: "ブレーキ 2", price: 1000000, lv: 2 },
+          { id: "brk_3", name: "ブレーキ 3", price: 3000000, lv: 3 }
+        ]
+      },
+      {
+        id: "trans", title: "トランスミッション", mode: "single",
+        items: [
+          { id: "trn_1", name: "トランスミッション 1", price: 10000000, lv: 1 },
+          { id: "trn_2", name: "トランスミッション 2", price: 20000000, lv: 2 },
+          { id: "trn_3", name: "トランスミッション 3", price: 30000000, lv: 3 },
+          { id: "trn_4", name: "トランスミッション 4", price: 40000000, lv: 4 }
+        ]
+      },
+      {
+        id: "misc", title: "機能・その他パーツ", mode: "multi",
+        items: [
+          { id: "sus", name: "サスペンション（ドリフト向け）", price: 100000 },
+          { id: "turbo", name: "ターボ（加速UP）", price: 10000000, fullDefault: true },
+          { id: "nos_install", name: "NOS 販売・取付", price: 500000 },
+          { id: "nos_refill", name: "NOS 充填・交換", price: 400000 },
+          { id: "harness", name: "レーシングハーネス", price: 1000000 },
+          { id: "antilag", name: "アンチラグ（要ターボ）", price: 1000000 },
+          { id: "mt_swap", name: "MT載せ替え", price: 2000000 },
+          { id: "armor", name: "車両用アーマー", price: 15000000 }
+        ]
+      },
+      {
+        id: "deg_oil", title: "劣化抑制：オイルポンプ", mode: "single",
+        items: [
+          { id: "oil_1", name: "オイルポンプ 1", price: 300000 },
+          { id: "oil_2", name: "オイルポンプ 2", price: 700000 },
+          { id: "oil_3", name: "オイルポンプ 3", price: 1000000, deg3: true }
+        ]
+      },
+      {
+        id: "deg_shaft", title: "劣化抑制：ドライブシャフト", mode: "single",
+        items: [
+          { id: "shaft_1", name: "ドライブシャフト 1", price: 300000 },
+          { id: "shaft_2", name: "ドライブシャフト 2", price: 700000 },
+          { id: "shaft_3", name: "ドライブシャフト 3", price: 1000000, deg3: true }
+        ]
+      },
+      {
+        id: "deg_head", title: "劣化抑制：シリンダーヘッド", mode: "single",
+        items: [
+          { id: "head_1", name: "シリンダーヘッド 1", price: 300000 },
+          { id: "head_2", name: "シリンダーヘッド 2", price: 700000 },
+          { id: "head_3", name: "シリンダーヘッド 3", price: 1000000, deg3: true }
+        ]
+      },
+      {
+        id: "deg_cable", title: "劣化抑制：バッテリーケーブル", mode: "single",
+        items: [
+          { id: "cable_1", name: "バッテリーケーブル 1", price: 300000 },
+          { id: "cable_2", name: "バッテリーケーブル 2", price: 700000 },
+          { id: "cable_3", name: "バッテリーケーブル 3", price: 1000000, deg3: true }
+        ]
+      },
+      {
+        id: "deg_tank", title: "劣化抑制：燃料タンク", mode: "single",
+        items: [
+          { id: "tank_1", name: "燃料タンク 1", price: 300000 },
+          { id: "tank_2", name: "燃料タンク 2", price: 700000 },
+          { id: "tank_3", name: "燃料タンク 3", price: 1000000, deg3: true }
+        ]
+      }
+    ];
+
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     let vehicles = [];
     let activeCategory = "ALL";
     let isTableView = true;
     let currentUser = null;
+    let selectedParts = new Set();
+    let calcTargetVehicle = null;
+    let tipRaf = null;
+    let pendingTip = null;
 
     const statusText = document.getElementById("statusText");
     const catalogContainer = document.getElementById("catalogContainer");
     const categoryTabs = document.getElementById("categoryTabs");
-    const tooltip = document.getElementById("customTooltip");
+    const hoverTip = document.getElementById("hoverTip");
 
+    const yen = (n) => "¥" + Number(n || 0).toLocaleString();
     function setStatus(msg) { statusText.textContent = msg; }
     function escapeHtml(str = "") {
       return String(str).replace(/[&<>"']/g, (m) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
-    }
-    function formatYen(n) {
-      return "¥" + Number(n || 0).toLocaleString();
     }
     function getImgSrc(v) {
       if (v.image && v.image.trim()) return v.image.trim();
@@ -297,77 +443,144 @@
       return v.test_drive ? `<span class="badge-td">試乗可</span>` : `<span class="badge-td-off">-</span>`;
     }
 
-    function calcFullCustom(v) {
-      const engLv = Number(v.engine) || 0;
-      const brkLv = Number(v.brake) || 0;
-      const trnLv = Number(v.trans) || 0;
-
-      const engCost = ENGINE_PRICES[engLv] || 0;
-      const brkCost = BRAKE_PRICES[brkLv] || 0;
-      const trnCost = TRANS_PRICES[trnLv] || 0;
-
-      const useBody  = document.getElementById("includeBodyPrice").checked;
-      const useArmor = document.getElementById("includeArmor").checked;
-      const useWear  = document.getElementById("includeWear").checked;
-
-      const bodyCost  = useBody && v.price != null ? Number(v.price) * 10000 : 0;
-      const armorCost = useArmor ? ARMOR_PRICE : 0;
-      const wearCost  = useWear  ? WEAR_LV3_ALL : 0;
-
-      const partsTotal = engCost + brkCost + trnCost + TURBO_PRICE + armorCost + wearCost;
-      const total = partsTotal + bodyCost;
-
-      const parts = [
-        engLv ? `ENG${engLv}` : null,
-        brkLv ? `BRK${brkLv}` : null,
-        trnLv ? `TRN${trnLv}` : null,
-        "ターボ",
-        useArmor ? "アーマー" : null,
-        useWear ? "劣化Lv3×5" : null
-      ].filter(Boolean);
-
-      return {
-        total,
-        partsTotal,
-        bodyCost,
-        useBody,
-        partsText: parts.join(" / ")
-      };
+    function calcVehicleFullCustom(v) {
+      const bodyYen = v.price != null ? Number(v.price) * 10000 : 0;
+      const engLv = Math.min(5, Math.max(0, Number(v.engine || 0)));
+      const brkLv = Math.min(3, Math.max(0, Number(v.brake || 0)));
+      const trnLv = Math.min(4, Math.max(0, Number(v.trans || 0)));
+      const engItem = engLv ? PART_SECTIONS[0].items[engLv - 1] : null;
+      const brkItem = brkLv ? PART_SECTIONS[1].items[brkLv - 1] : null;
+      const trnItem = trnLv ? PART_SECTIONS[2].items[trnLv - 1] : null;
+      const turboYen = 10000000;
+      const partsYen = (engItem?.price || 0) + (brkItem?.price || 0) + (trnItem?.price || 0) + turboYen;
+      return { bodyYen, partsYen, totalYen: bodyYen + partsYen, engLv, brkLv, trnLv };
     }
 
-    function positionTooltip(clientX, clientY) {
-      const pad = 14;
-      const rect = tooltip.getBoundingClientRect();
-      let left = clientX + pad;
-      let top = clientY + pad;
-      if (left + rect.width > window.innerWidth - 8) left = clientX - rect.width - pad;
-      if (top + rect.height > window.innerHeight - 8) top = clientY - rect.height - pad;
-      tooltip.style.left = Math.max(8, left) + "px";
-      tooltip.style.top = Math.max(8, top) + "px";
+    function showHoverTip(id, clientX, clientY) {
+      if (!document.getElementById("hoverTipEnabled").checked) return;
+      const v = vehicles.find(x => x.id === id);
+      if (!v) return;
+      const c = calcVehicleFullCustom(v);
+      hoverTip.innerHTML = `
+        <div class="hover-tip-title">${escapeHtml(v.name)}（フルカスタム目安）</div>
+        <div class="hover-tip-row"><span>車体代</span><span>${v.price != null ? yen(c.bodyYen) : "未設定"}</span></div>
+        <div class="hover-tip-row"><span>ENG Lv.${c.engLv || "-"} / BRK Lv.${c.brkLv || "-"} / TRN Lv.${c.trnLv || "-"}</span><span>${yen(c.partsYen)}</span></div>
+        <div class="hover-tip-row"><span>※ターボ込（劣化抑制別）</span><span></span></div>
+        <div class="hover-tip-total"><span>車体代込み合計</span><span>${yen(c.totalYen)}</span></div>
+      `;
+      const x = Math.min(window.innerWidth - 350, clientX + 16);
+      const y = Math.min(window.innerHeight - 150, clientY + 16);
+      hoverTip.style.left = Math.max(8, x) + "px";
+      hoverTip.style.top = Math.max(8, y) + "px";
+      hoverTip.classList.add("open");
     }
 
-    function bindHoverCalc() {
-      const targets = catalogContainer.querySelectorAll("[data-vid]");
-      targets.forEach(el => {
+    function hideHoverTip() {
+      pendingTip = null;
+      hoverTip.classList.remove("open");
+    }
+
+    function bindHoverEvents() {
+      catalogContainer.querySelectorAll("[data-vid]").forEach(el => {
         const id = Number(el.dataset.vid);
-        const v = vehicles.find(x => x.id === id);
-        if (!v) return;
-        el.addEventListener("mouseenter", (e) => {
-          const calc = calcFullCustom(v);
-          tooltip.innerHTML = `
-            <div class="tt-title">${escapeHtml(v.name)}（${calc.useBody ? "車体込合計" : "フルカスタム試算"}）</div>
-            <div>パーツ: ${escapeHtml(calc.partsText)}</div>
-            <div>パーツ代: ${formatYen(calc.partsTotal)}</div>
-            ${calc.useBody ? `<div>車体代: ${formatYen(calc.bodyCost)}</div>` : ""}
-            <div class="tt-total">${formatYen(calc.total)}</div>
-            <div class="tt-sub">※上部のチェックで車体代・アーマー・劣化抑制を切替</div>
-          `;
-          tooltip.classList.add("open");
-          positionTooltip(e.clientX, e.clientY);
+        el.addEventListener("mousemove", (e) => {
+          pendingTip = { id, x: e.clientX, y: e.clientY };
+          if (!tipRaf) {
+            tipRaf = requestAnimationFrame(() => {
+              if (pendingTip) showHoverTip(pendingTip.id, pendingTip.x, pendingTip.y);
+              tipRaf = null;
+            });
+          }
         });
-        el.addEventListener("mousemove", (e) => positionTooltip(e.clientX, e.clientY));
-        el.addEventListener("mouseleave", () => tooltip.classList.remove("open"));
+        el.addEventListener("mouseleave", hideHoverTip);
       });
+    }
+
+    function applyVehiclePreset(v) {
+      calcTargetVehicle = v || null;
+      selectedParts.clear();
+      if (v) {
+        const engLv = Math.min(5, Math.max(0, Number(v.engine || 0)));
+        const brkLv = Math.min(3, Math.max(0, Number(v.brake || 0)));
+        const trnLv = Math.min(4, Math.max(0, Number(v.trans || 0)));
+        if (engLv) selectedParts.add(`eng_${engLv}`);
+        if (brkLv) selectedParts.add(`brk_${brkLv}`);
+        if (trnLv) selectedParts.add(`trn_${trnLv}`);
+        selectedParts.add("turbo");
+      }
+      renderCalcModal();
+    }
+
+    function renderCalcModal() {
+      const q = document.getElementById("calcSearch").value.trim().toLowerCase();
+      const onlySel = document.getElementById("calcSelectedOnly").checked;
+      const listEl = document.getElementById("calcPartsList");
+      let partsSum = 0;
+      const pickedNames = [];
+
+      listEl.innerHTML = PART_SECTIONS.map(sec => {
+        const rows = sec.items.filter(item => {
+          const isChecked = selectedParts.has(item.id);
+          if (onlySel && !isChecked) return false;
+          if (q && !`${sec.title} ${item.name}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        if (!rows.length) return "";
+        return `
+          <div class="calc-sec">
+            <div class="calc-sec-head">
+              <span>${escapeHtml(sec.title)}</span>
+              <span class="calc-badge">${sec.mode === "single" ? "同系統1つ選択" : "複数選択可"}</span>
+            </div>
+            ${rows.map(item => {
+              const checked = selectedParts.has(item.id);
+              if (checked) {
+                partsSum += item.price;
+                pickedNames.push(`${item.name} (${yen(item.price)})`);
+              }
+              return `
+                <div class="calc-row ${checked ? "checked" : ""}" data-pid="${item.id}" data-sec="${sec.id}" data-mode="${sec.mode}">
+                  <input type="checkbox" ${checked ? "checked" : ""} />
+                  <span>${escapeHtml(item.name)}</span>
+                  <span class="num">${yen(item.price)}</span>
+                  <span class="num">${checked ? yen(item.price) : "¥0"}</span>
+                </div>`;
+            }).join("")}
+          </div>`;
+      }).join("");
+
+      listEl.querySelectorAll(".calc-row").forEach(row => {
+        row.onclick = () => {
+          const pid = row.dataset.pid;
+          const secId = row.dataset.sec;
+          const singleMode = document.getElementById("calcSingleMode").checked && row.dataset.mode === "single";
+          if (selectedParts.has(pid)) {
+            selectedParts.delete(pid);
+          } else {
+            if (singleMode) {
+              const sec = PART_SECTIONS.find(s => s.id === secId);
+              sec?.items.forEach(i => selectedParts.delete(i.id));
+            }
+            selectedParts.add(pid);
+          }
+          renderCalcModal();
+        };
+      });
+
+      const includeBody = document.getElementById("calcIncludeBody").checked;
+      const bodyYen = (includeBody && calcTargetVehicle?.price != null) ? Number(calcTargetVehicle.price) * 10000 : 0;
+      const total = bodyYen + partsSum;
+
+      document.getElementById("calcTargetLabel").textContent = calcTargetVehicle
+        ? `対象車両：${calcTargetVehicle.name}（車体代 ${calcTargetVehicle.price != null ? yen(Number(calcTargetVehicle.price) * 10000) : "未設定"}）`
+        : "対象車両：未選択";
+      document.getElementById("calcTotalText").textContent =
+        `合計：${yen(total)}（パーツ代 ${yen(partsSum)}${includeBody ? ` / 車体代 ${yen(bodyYen)}` : ""}）`;
+      document.getElementById("copyQuoteBtn").dataset.quote =
+        `${calcTargetVehicle ? calcTargetVehicle.name + " " : ""}見積合計: ${yen(total)}\n` +
+        (includeBody ? `車体代: ${yen(bodyYen)}\n` : "") +
+        `パーツ代: ${yen(partsSum)}\n` +
+        pickedNames.join("\n");
     }
 
     async function refreshAuth() {
@@ -417,6 +630,7 @@
     }
 
     function renderCatalog() {
+      hideHoverTip();
       const list = getFilteredVehicles();
       if (!list.length) {
         catalogContainer.innerHTML = `<p class="meta">該当する車両がありません。</p>`;
@@ -428,7 +642,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>画像</th><th>カテゴリ</th><th>車名</th><th>試乗</th><th class="num">価格（万円）</th><th class="num">定員</th><th>トランク</th><th class="num">ENG</th><th class="num">BRK</th><th class="num">TRN</th><th>備考</th><th class="auth-only">操作</th>
+                  <th>画像</th><th>カテゴリ</th><th>車名</th><th>試乗</th><th class="num">価格（万円）</th><th class="num">定員</th><th>トランク</th><th class="num">ENG</th><th class="num">BRK</th><th class="num">TRN</th><th>計算</th><th>備考</th><th class="auth-only">操作</th>
                 </tr>
               </thead>
               <tbody>
@@ -446,17 +660,18 @@
                     <td class="num">${v.engine ?? "-"}</td>
                     <td class="num">${v.brake ?? "-"}</td>
                     <td class="num">${v.trans ?? "-"}</td>
+                    <td><button class="btn btn-sub btn-sm" onclick="openCalcForVehicle(${v.id})">フル計算</button></td>
                     <td>${escapeHtml(v.note || "")}</td>
                     <td class="auth-only">
-                      <button class="btn btn-sub" onclick="openEditModal(${v.id})">編集</button>
-                      <button class="btn btn-danger" onclick="deleteVehicle(${v.id})">削除</button>
+                      <button class="btn btn-sub btn-sm" onclick="openEditModal(${v.id})">編集</button>
+                      <button class="btn btn-danger btn-sm" onclick="deleteVehicle(${v.id})">削除</button>
                     </td>
                   </tr>`;
                 }).join("")}
               </tbody>
             </table>
           </div>`;
-        bindHoverCalc();
+        bindHoverEvents();
         return;
       }
       catalogContainer.innerHTML = `<div class="cards">${list.map(v => {
@@ -477,17 +692,23 @@
             ${v.note ? `<div class="meta">${escapeHtml(v.note)}</div>` : ""}
             <div class="card-meta">
               <span>${v.price != null ? Number(v.price).toLocaleString() + "万円" : "価格未設定"}</span>
-              <span>${escapeHtml(v.trunk || "")}</span>
+              <button class="btn btn-sub btn-sm" onclick="openCalcForVehicle(${v.id})">フル計算</button>
             </div>
             <div class="auth-only" style="gap:6px;margin-top:8px;">
-              <button class="btn btn-sub" onclick="openEditModal(${v.id})">編集</button>
-              <button class="btn btn-danger" onclick="deleteVehicle(${v.id})">削除</button>
+              <button class="btn btn-sub btn-sm" onclick="openEditModal(${v.id})">編集</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteVehicle(${v.id})">削除</button>
             </div>
           </div>
         </article>`;
       }).join("")}</div>`;
-      bindHoverCalc();
+      bindHoverEvents();
     }
+
+    window.openCalcForVehicle = (id) => {
+      const v = vehicles.find(x => x.id === id);
+      applyVehiclePreset(v);
+      document.getElementById("calcModal").classList.add("open");
+    };
 
     window.openPreview = (url) => {
       document.getElementById("previewImg").src = url;
@@ -584,6 +805,38 @@
       await fetchVehicles();
     };
 
+    document.getElementById("openCalcBtn").onclick = () => {
+      renderCalcModal();
+      document.getElementById("calcModal").classList.add("open");
+    };
+    document.getElementById("closeCalcModal").onclick = () => document.getElementById("calcModal").classList.remove("open");
+    document.getElementById("presetFullBtn").onclick = () => {
+      selectedParts.clear();
+      selectedParts.add("eng_5");
+      selectedParts.add("brk_3");
+      selectedParts.add("trn_4");
+      selectedParts.add("turbo");
+      renderCalcModal();
+    };
+    document.getElementById("presetDegBtn").onclick = () => {
+      PART_SECTIONS.filter(s => s.id.startsWith("deg_")).forEach(sec => {
+        sec.items.forEach(i => selectedParts.delete(i.id));
+        const lv3 = sec.items.find(i => i.deg3);
+        if (lv3) selectedParts.add(lv3.id);
+      });
+      renderCalcModal();
+    };
+    document.getElementById("calcResetBtn").onclick = () => { selectedParts.clear(); renderCalcModal(); };
+    document.getElementById("calcSearch").oninput = renderCalcModal;
+    document.getElementById("calcSelectedOnly").onchange = renderCalcModal;
+    document.getElementById("calcSingleMode").onchange = renderCalcModal;
+    document.getElementById("calcIncludeBody").onchange = renderCalcModal;
+    document.getElementById("copyQuoteBtn").onclick = async (e) => {
+      const text = e.currentTarget.dataset.quote || "";
+      try { await navigator.clipboard.writeText(text); alert("見積をコピーしました"); }
+      catch { alert(text); }
+    };
+
     document.getElementById("addVehicleBtn").onclick = () => openEditModal(null);
     document.getElementById("loginBtn").onclick = () => document.getElementById("loginModal").classList.add("open");
     document.getElementById("closeVehicleModal").onclick = () => document.getElementById("vehicleModal").classList.remove("open");
@@ -591,9 +844,6 @@
     document.getElementById("closePreviewModal").onclick = () => document.getElementById("previewModal").classList.remove("open");
     document.getElementById("searchInput").oninput = renderCatalog;
     document.getElementById("testDriveOnly").onchange = renderCatalog;
-    document.getElementById("includeBodyPrice").onchange = renderCatalog;
-    document.getElementById("includeArmor").onchange = renderCatalog;
-    document.getElementById("includeWear").onchange = renderCatalog;
     document.getElementById("sortSelect").onchange = renderCatalog;
     document.getElementById("btnTable").onclick = () => {
       isTableView = true;
