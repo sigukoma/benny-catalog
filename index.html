@@ -115,8 +115,8 @@
       z-index: 100;
       pointer-events: none;
       display: none;
-      min-width: 240px;
-      max-width: 320px;
+      min-width: 245px;
+      max-width: 330px;
       padding: 10px 12px;
       border-radius: 6px;
       border: 1px solid var(--accent);
@@ -159,9 +159,9 @@
         <input id="testDriveOnly" type="checkbox" />
         試乗可のみ
       </label>
-      <label class="filter-check" title="フルカスタム計算にターボを含める">
-        <input id="includeTurbo" type="checkbox" checked />
-        ターボ込
+      <label class="filter-check" title="合計に車両本体価格（万円×10,000）を含める">
+        <input id="includeBodyPrice" type="checkbox" />
+        車体代込
       </label>
       <label class="filter-check" title="フルカスタム計算に車両用アーマー（¥15,000,000）を含める">
         <input id="includeArmor" type="checkbox" />
@@ -249,7 +249,6 @@
     const SUPABASE_KEY = "sb_publishable_UCv6VNKCcDX5adYaGggY2g_gTDOAZUa";
     const BUCKET_NAME = "vehicle-images";
 
-    // スクショ準拠の単価表
     const ENGINE_PRICES = { 1: 10000000, 2: 20000000, 3: 30000000, 4: 40000000, 5: 50000000 };
     const BRAKE_PRICES  = { 1: 100000, 2: 1000000, 3: 3000000 };
     const TRANS_PRICES  = { 1: 10000000, 2: 20000000, 3: 30000000, 4: 40000000 };
@@ -307,25 +306,33 @@
       const brkCost = BRAKE_PRICES[brkLv] || 0;
       const trnCost = TRANS_PRICES[trnLv] || 0;
 
-      const useTurbo = document.getElementById("includeTurbo").checked;
+      const useBody  = document.getElementById("includeBodyPrice").checked;
       const useArmor = document.getElementById("includeArmor").checked;
       const useWear  = document.getElementById("includeWear").checked;
 
-      const turboCost = useTurbo ? TURBO_PRICE : 0;
+      const bodyCost  = useBody && v.price != null ? Number(v.price) * 10000 : 0;
       const armorCost = useArmor ? ARMOR_PRICE : 0;
       const wearCost  = useWear  ? WEAR_LV3_ALL : 0;
 
-      const total = engCost + brkCost + trnCost + turboCost + armorCost + wearCost;
+      const partsTotal = engCost + brkCost + trnCost + TURBO_PRICE + armorCost + wearCost;
+      const total = partsTotal + bodyCost;
+
       const parts = [
         engLv ? `ENG${engLv}` : null,
         brkLv ? `BRK${brkLv}` : null,
         trnLv ? `TRN${trnLv}` : null,
-        useTurbo ? "ターボ" : null,
+        "ターボ",
         useArmor ? "アーマー" : null,
         useWear ? "劣化Lv3×5" : null
       ].filter(Boolean);
 
-      return { total, partsText: parts.length ? parts.join(" / ") : "対象パーツなし" };
+      return {
+        total,
+        partsTotal,
+        bodyCost,
+        useBody,
+        partsText: parts.join(" / ")
+      };
     }
 
     function positionTooltip(clientX, clientY) {
@@ -348,10 +355,12 @@
         el.addEventListener("mouseenter", (e) => {
           const calc = calcFullCustom(v);
           tooltip.innerHTML = `
-            <div class="tt-title">${escapeHtml(v.name)}（フルカスタム試算）</div>
-            <div>内訳: ${escapeHtml(calc.partsText)}</div>
+            <div class="tt-title">${escapeHtml(v.name)}（${calc.useBody ? "車体込合計" : "フルカスタム試算"}）</div>
+            <div>パーツ: ${escapeHtml(calc.partsText)}</div>
+            <div>パーツ代: ${formatYen(calc.partsTotal)}</div>
+            ${calc.useBody ? `<div>車体代: ${formatYen(calc.bodyCost)}</div>` : ""}
             <div class="tt-total">${formatYen(calc.total)}</div>
-            <div class="tt-sub">※上部のチェックでアーマー・劣化抑制を切替</div>
+            <div class="tt-sub">※上部のチェックで車体代・アーマー・劣化抑制を切替</div>
           `;
           tooltip.classList.add("open");
           positionTooltip(e.clientX, e.clientY);
@@ -582,7 +591,7 @@
     document.getElementById("closePreviewModal").onclick = () => document.getElementById("previewModal").classList.remove("open");
     document.getElementById("searchInput").oninput = renderCatalog;
     document.getElementById("testDriveOnly").onchange = renderCatalog;
-    document.getElementById("includeTurbo").onchange = renderCatalog;
+    document.getElementById("includeBodyPrice").onchange = renderCatalog;
     document.getElementById("includeArmor").onchange = renderCatalog;
     document.getElementById("includeWear").onchange = renderCatalog;
     document.getElementById("sortSelect").onchange = renderCatalog;
