@@ -51,12 +51,20 @@
       background: var(--paper);
       border-radius: 4px;
     }
+    .brand-logo-img {
+      height: 44px;
+      width: auto;
+      max-width: 140px;
+      object-fit: contain;
+      display: block;
+    }
     .brand-emblem {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 44px;
+      min-width: 78px;
       height: 44px;
+      padding: 0 10px;
       background: var(--accent);
       color: #fffaf0;
       font-weight: bold;
@@ -64,6 +72,7 @@
       letter-spacing: 0.04em;
       border: 1px solid var(--ink);
       border-radius: 3px;
+      white-space: nowrap;
     }
     .brand-sub { font-size: 0.76rem; color: var(--muted); display: block; line-height: 1.2; margin-top: 2px; }
     .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -212,7 +221,6 @@
     }
     .btn-sub { background: #fffdf8; color: var(--ink); border-color: var(--border); }
     .btn-danger { background: #8f2d22; border-color: #8f2d22; color: #fffaf0; }
-    .hidden { display: none; }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(25, 19, 13, 0.55);
       display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
@@ -232,7 +240,8 @@
     <header>
       <div class="header-left">
         <div class="brand-logo-wrap">
-          <span class="brand-emblem">BENNY'S</span>
+          <img class="brand-logo-img" src="./images/logo.png" alt="ベニーズ自動車販売 ロゴ" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
+          <span class="brand-emblem" style="display:none;">BENNY'S</span>
           <div>
             <h1>車両カタログ台帳</h1>
             <span class="brand-sub">ベニーズ自動車販売</span>
@@ -242,7 +251,6 @@
       </div>
       <div class="header-actions">
         <button type="button" class="btn auth-only" id="addVehicleBtn">＋ 車両追加</button>
-        <button type="button" class="btn btn-sub auth-only" id="seedBtn">初期データ投入</button>
         <button type="button" class="btn btn-sub" id="loginBtn">メンバーログイン</button>
         <button type="button" class="btn btn-sub auth-only" id="logoutBtn">ログアウト</button>
       </div>
@@ -325,366 +333,6 @@
     const SUPABASE_URL = "https://spgrprqstvgxbnomlsrb.supabase.co";
     const SUPABASE_KEY = "sb_publishable_UCv6VNKCcDX5adYaGggY2g_gTDOAZUa";
     const BUCKET_NAME = "vehicle-images";
-
-    const DEFAULT_VEHICLES = [
-      // コンパクト
-      { category: "コンパクト", name: "Asbo", price: 100, seats: 2, trunk: "180 (10枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "コンパクト", name: "Brioso 300", price: 510, seats: 2, trunk: "180 (20枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "コンパクト", name: "Issi Sport", price: 2400, seats: 2, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "コンパクト", name: "Kanjo SJ", price: 1300, seats: 2, trunk: "180 (20枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "コンパクト", name: "Blista Hatchback", price: 1100, seats: 2, trunk: "180 (20枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "コンパクト", name: "Hakuchou Panto", price: 1100, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "コンパクト", name: "Elegy RH5 Pocket Missile", price: 620, seats: 2, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "コンパクト", name: "Pico", price: 580, seats: 2, trunk: "180 (20枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "コンパクト", name: "Dice", price: 370, seats: 2, trunk: "350 (45枠)", engine: 5, brake: 4, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "コンパクト", name: "Weevil", price: 600, seats: 2, trunk: "", engine: null, brake: null, trans: null, test_drive: false, image: "", note: "" },
-      // SUV
-      { category: "SUV", name: "Granger 3600LX", price: 2700, seats: 8, trunk: "400 (40枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "SUV", name: "Contender", price: 2800, seats: 4, trunk: "400 (40枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "SUV", name: "Baller ST-D", price: 4300, seats: 4, trunk: "", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "SUV", name: "Cavalcade XL", price: 5000, seats: 4, trunk: "", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      // オフロード
-      { category: "オフロード", name: "Draugur", price: 4400, seats: 4, trunk: "408 (40枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "オフロード", name: "Vagrant", price: 3400, seats: 2, trunk: "408 (40枠)", engine: 3, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "オフロード", name: "Winky", price: 650, seats: 2, trunk: "", engine: null, brake: null, trans: null, test_drive: false, image: "", note: "" },
-      { category: "オフロード", name: "Kalahari", price: 500, seats: 2, trunk: "", engine: null, brake: null, trans: null, test_drive: false, image: "", note: "" },
-      // クラシックスポーツ
-      { category: "クラシックスポーツ", name: "Swinger", price: 8500, seats: 2, trunk: "200 (40枠)", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      // セダン
-      { category: "セダン", name: "Merula", price: 9700, seats: 4, trunk: "", engine: 3, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      // スポーツ
-      { category: "スポーツ", name: "Comet S2", price: 5500, seats: 2, trunk: "150 (30枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "スポーツ", name: "I-Wagen", price: 2900, seats: 4, trunk: "400 (40枠)", engine: 1, brake: 3, trans: 0, test_drive: false, image: "", note: "電気自動車" },
-      { category: "スポーツ", name: "Paragon S", price: 10700, seats: 2, trunk: "150 (30枠)", engine: 1, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "スポーツ", name: "Jester", price: 7900, seats: 2, trunk: "88 (5枠)", engine: 2, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "スポーツ", name: "Jester RR Widebody", price: 5000, seats: 2, trunk: "120 (30枠)", engine: 4, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "スポーツ", name: "Elegy RH8 Custom", price: 6800, seats: 4, trunk: "150 (30枠)", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "スポーツ", name: "S95 Custom", price: 2200, seats: 4, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "スポーツ", name: "Vectre Custom", price: 5400, seats: 4, trunk: "150 (30枠)", engine: 3, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "スポーツ", name: "Neon", price: 10600, seats: 4, trunk: "150 (30枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "電気自動車" },
-      { category: "スポーツ", name: "Paragon R", price: 10900, seats: 2, trunk: "150 (30枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "スポーツ", name: "Flash GT", price: 5600, seats: 2, trunk: "238 (35枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "スポーツ", name: "Jester Custom", price: 9300, seats: 2, trunk: "150 (30枠)", engine: 3, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "スポーツ", name: "Paragon Custom", price: 10900, seats: 4, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "スポーツ", name: "Revolter", price: 5600, seats: 4, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "スポーツ", name: "Itali RSX", price: 13500, seats: 2, trunk: "150 (30枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "スポーツ", name: "Cartuccia GT", price: 12700, seats: 2, trunk: "", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "スポーツ", name: "La Coureuse", price: 20900, seats: 2, trunk: "", engine: 3, brake: 0, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "スポーツ", name: "Sheavas", price: 7500, seats: null, trunk: "", engine: null, brake: null, trans: null, test_drive: false, image: "", note: "" },
-      // スーパーカー
-      { category: "スーパーカー", name: "Adder", price: 22000, seats: 2, trunk: "120 (20枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Ignus", price: 9600, seats: 2, trunk: "120 (20枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Tyrant", price: 20900, seats: 2, trunk: "120 (20枠)", engine: 1, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Osiris FR-Works", price: 16700, seats: 2, trunk: "88 (5枠)", engine: 1, brake: 3, trans: 0, test_drive: false, image: "", note: "積載ダッシュボード" },
-      { category: "スーパーカー", name: "Severo", price: 12600, seats: 2, trunk: "120 (20枠)", engine: 2, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Zentorno", price: 9000, seats: 2, trunk: "88 (5枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "積載ダッシュボード" },
-      { category: "スーパーカー", name: "Thrax", price: 37800, seats: 2, trunk: "120 (20枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "S80RR", price: 15800, seats: 1, trunk: "120 (20枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "個人医にとっても" },
-      { category: "スーパーカー", name: "Deveste", price: 49300, seats: 2, trunk: "88 (5枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "積載ダッシュボード" },
-      { category: "スーパーカー", name: "Nero Custom", price: 37900, seats: 2, trunk: "208 (25枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "積載ダッシュボード" },
-      { category: "スーパーカー", name: "Virtue", price: 45000, seats: 2, trunk: "120 (20枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "電気自動車" },
-      { category: "スーパーカー", name: "Furia Widebody", price: 13100, seats: 2, trunk: "120 (20枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Cyclone V10 Custom", price: 9200, seats: 2, trunk: "80 (5枠)", engine: 2, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Turismo 180 Custom", price: 5300, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Zentorno CTX", price: 9500, seats: 2, trunk: "88 (5枠)", engine: 1, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Thrax Venuum", price: 38500, seats: 2, trunk: "120 (20枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Nero CTX", price: 38600, seats: 2, trunk: "88 (5枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Krieger Type II", price: 20100, seats: 2, trunk: "88 (5枠)", engine: 1, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Reaper Custom", price: 8600, seats: 2, trunk: "88 (5枠)", engine: 1, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "FMJ MK V", price: 15500, seats: 2, trunk: "120 (20枠)", engine: 1, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "X80 Proto", price: 27900, seats: 2, trunk: "120 (20枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Torero XO HR", price: 13200, seats: 2, trunk: "120 (20枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Tezeract", price: 17200, seats: 2, trunk: "208 (25枠)", engine: 2, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Emerus", price: 14700, seats: 2, trunk: "88 (5枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Torero XO", price: 13200, seats: 2, trunk: "120 (20枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Veleno GT", price: 19400, seats: 2, trunk: "", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Vagner", price: 22900, seats: 2, trunk: "", engine: 1, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Cyclone EX-Zero", price: 32700, seats: 2, trunk: "120 (20枠)", engine: 1, brake: 0, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Suzume", price: 58600, seats: 2, trunk: "120 (20枠)", engine: 0, brake: 0, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "LRC GT", price: 10800, seats: 2, trunk: "", engine: 2, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Tempesta Competizione EVO", price: 9700, seats: 2, trunk: "120 (20枠)", engine: 3, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Voltic", price: 4400, seats: 2, trunk: "", engine: 4, brake: 0, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Tyrux", price: 20800, seats: 3, trunk: "", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Ayrton", price: 15100, seats: 2, trunk: "", engine: 1, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "X80", price: 23900, seats: 2, trunk: "", engine: 2, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "スーパーカー", name: "Furia", price: 12400, seats: 2, trunk: "", engine: null, brake: null, trans: null, test_drive: false, image: "", note: "" },
-      // バイク
-      { category: "バイク", name: "Fat Guy T2", price: 1460, seats: 3, trunk: "90 (10枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "バイク", name: "GL18 GW '18", price: 2000, seats: 2, trunk: "90 (10枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "バイク", name: "Panigure V4 Spetiare '18", price: 2400, seats: 2, trunk: "90 (10枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "バイク", name: "Shinobi", price: 2200, seats: 1, trunk: "90 (10枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "バイク", name: "SUZ250 V-Hurricane '17", price: 670, seats: 2, trunk: "90 (10枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "バイク", name: "YR1/YR1M", price: 2300, seats: 2, trunk: "90 (10枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "バイク", name: "Bati 801 Custom", price: 2800, seats: 2, trunk: "90 (10枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "バイク", name: "Shotaro", price: 2900, seats: 1, trunk: "90 (10枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "バイク", name: "Sovereign", price: 1900, seats: 1, trunk: "90 (10枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "バイク", name: "Nightblade", price: 1700, seats: 2, trunk: "90 (10枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "バイク", name: "Shinobi Drag", price: 4200, seats: 2, trunk: "90 (10枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "バイク", name: "CR45", price: 1000, seats: 1, trunk: "90 (10枠)", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "バイク", name: "KM45 RV", price: 1100, seats: 2, trunk: "90 (10枠)", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "バイク", name: "C4 SF", price: 1500, seats: 2, trunk: "90 (10枠)", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "バイク", name: "C4 F", price: 1400, seats: 2, trunk: "90 (10枠)", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "バイク", name: "CURB 70", price: 600, seats: 2, trunk: "90 (10枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "バイク", name: "Zoom", price: 50, seats: 2, trunk: "90 (10枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "バイク", name: "Ninjah 2R", price: 4100, seats: 2, trunk: "90 (10枠)", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "バイク", name: "Powersurge", price: 2100, seats: 1, trunk: "90 (10枠)", engine: 5, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "バイク", name: "RR1000M '21", price: 2900, seats: 2, trunk: "90 (10枠)", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      // バン
-      { category: "バン", name: "Youga Classic 4x4", price: 1100, seats: 4, trunk: "600 (50枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "バン", name: "Rumpo Custom", price: 1300, seats: 4, trunk: "600 (50枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "バン", name: "Journey", price: 1000, seats: 6, trunk: "600 (50枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "バン", name: "Vanster", price: 1300, seats: 4, trunk: "600 (80枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "バン", name: "Esperta", price: 1500, seats: 4, trunk: "600 (50枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "バン", name: "Surfer Custom", price: 1360, seats: 2, trunk: "", engine: null, brake: null, trans: null, test_drive: false, image: "", note: "" },
-      // トラック
-      { category: "トラック", name: "Hauler Custom", price: 2700, seats: 2, trunk: "788 (75枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "トラック", name: "Mule Custom", price: 2000, seats: 4, trunk: "700 (70枠)", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "トラック", name: "Mule 4x4", price: 2000, seats: 4, trunk: "700 (70枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "トラック", name: "Dune", price: 2700, seats: 2, trunk: "688 (45枠)", engine: 2, brake: 0, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "トラック", name: "Brickade 6x6", price: 6000, seats: 6, trunk: "688 (45枠)", engine: 0, brake: 0, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "トラック", name: "Phantom Custom", price: 2600, seats: 2, trunk: "", engine: null, brake: null, trans: null, test_drive: false, image: "", note: "" },
-      // ドリフト
-      { category: "ドリフト", name: "240 Drift", price: 900, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Aliceto Drift", price: 1400, seats: 4, trunk: "200 (40枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Chase TOUR V Drift '96", price: 1300, seats: 4, trunk: "200 (40枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Chase TWIN Turbo Drift '91", price: 1500, seats: 4, trunk: "200 (40枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Corola L Drift '83", price: 600, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "GT35 Drift", price: 2500, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Mark 100 Drift", price: 900, seats: 4, trunk: "200 (45枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "RC-7 Drift", price: 800, seats: 2, trunk: "120 (20枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "RD-7 Drift", price: 1400, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "RE-8 R Drift '11", price: 1200, seats: 4, trunk: "150 (40枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Sapla Drift '98", price: 1500, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Silv 13 Drift '89", price: 800, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Silv 14Kouki Drift '98", price: 1200, seats: 2, trunk: "150 (40枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Silv 14Zenki Drift '93", price: 1150, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Silv 15 '99 Drift", price: 900, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Silv 80 Drift", price: 950, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Skywire 34 Drift", price: 1000, seats: 4, trunk: "180 (20枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Skywire Sedan 36 Drift '06", price: 900, seats: 4, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Sprint T Drift '83", price: 650, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Fairgirl 33 Drift", price: 1500, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "F-10 '56 Custom Drift", price: 700, seats: 2, trunk: "600 (50枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "51 Testa Drift", price: 2500, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Jester RR Drift", price: 1800, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "RR Z8 Drift '22", price: 1300, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Skywire 34 Custom Drift", price: 1200, seats: 4, trunk: "200 (40枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "RD-7 Good Luck Drift", price: 1500, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Pony 500 '20 Drift", price: 2000, seats: 2, trunk: "88 (5枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Pony RT5 '19 Drift", price: 2500, seats: 2, trunk: "408 (40枠)", engine: 3, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Covett Z1 '09 Drift", price: 2200, seats: 2, trunk: "88 (5枠)", engine: 4, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Skywire GT33 V Drift '95", price: 1500, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Clesta Roulnt G Drift '98", price: 1200, seats: 2, trunk: "200 (40枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "SR5 '11", price: 2400, seats: 2, trunk: "150 (40枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Cefielo 31 Drift '93", price: 850, seats: 4, trunk: "", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Althezza Drift", price: 700, seats: 4, trunk: "", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Chellangar Drift", price: 2200, seats: 2, trunk: "", engine: 3, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Cosmic Sports Drift", price: 2000, seats: 2, trunk: "", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Silv 15 Custom Drift '99", price: 900, seats: 2, trunk: "", engine: null, brake: null, trans: null, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Silv 14 Kouki Naked Drift '98", price: 800, seats: 2, trunk: "", engine: null, brake: null, trans: null, test_drive: false, image: "", note: "" },
-      { category: "ドリフト", name: "Onelv 13 Drift", price: 800, seats: 2, trunk: "", engine: null, brake: null, trans: null, test_drive: false, image: "", note: "" },
-      // その他
-      { category: "その他", name: "Delivery EAV", price: 300, seats: 1, trunk: "300 (50枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "電気自動車" },
-      { category: "その他", name: "Electric Scooter", price: 80, seats: 1, trunk: "45 (5枠)", engine: 1, brake: 3, trans: 0, test_drive: false, image: "", note: "電気スクーター" },
-      { category: "その他", name: "Laven Concept '21", price: 26300, seats: 2, trunk: "120 (20枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "その他", name: "Wheelchair", price: 250, seats: 1, trunk: "88 (5枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "車椅子" },
-      { category: "その他", name: "Scarabee", price: 2500, seats: 2, trunk: "408 (40枠)", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "その他", name: "MZ D4", price: 440, seats: 4, trunk: "", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "その他", name: "Nevr '25", price: 66500, seats: 2, trunk: "", engine: null, brake: null, trans: null, test_drive: false, image: "", note: "" },
-      // RACE
-      { category: "RACE", name: "GERMAN_M MBGT T3", price: 16100, seats: 2, trunk: "120 (20枠)", engine: 3, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "RACE", name: "GERMAN_B E3 M89 T3", price: 14500, seats: 1, trunk: "150 (30枠)", engine: 3, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      // AMERICAN_CAD
-      { category: "AMERICAN_CAD", name: "Freetlog Limousine '85", price: 1300, seats: 6, trunk: "200 (40枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      // AMERICAN_CHE
-      { category: "AMERICAN_CHE", name: "Caramaro CZ1 '17", price: 5800, seats: 2, trunk: "300 (40枠)", engine: 5, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "AMERICAN_CHE", name: "Caramaro CZ28 '79", price: 3100, seats: 2, trunk: "300 (40枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "AMERICAN_CHE", name: "Covett S8 Stinger '20", price: 6600, seats: 2, trunk: "150 (30枠)", engine: 3, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "AMERICAN_CHE", name: "Norba SS'69", price: 3300, seats: 2, trunk: "300 (40枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "AMERICAN_CHE", name: "Bellaer '57", price: 2100, seats: 2, trunk: "150 (40枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      // AMERICAN_D
-      { category: "AMERICAN_D", name: "Do-rango", price: 3200, seats: 4, trunk: "400 (40枠)", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "AMERICAN_D", name: "Byper '16", price: 9600, seats: 2, trunk: "150 (30枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "AMERICAN_D", name: "Chellangar", price: 6100, seats: 2, trunk: "300 (40枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "AMERICAN_D", name: "Chergar", price: 5900, seats: 4, trunk: "300 (40枠)", engine: 5, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "AMERICAN_D", name: "Dome Chergar", price: 10700, seats: 2, trunk: "300 (40枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      // AMERICAN_F
-      { category: "AMERICAN_F", name: "F-10 '56 Custom", price: 1100, seats: 2, trunk: "600 (50枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "AMERICAN_F", name: "Falcon XB GT 351 '73", price: 2700, seats: 2, trunk: "300 (40枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "AMERICAN_F", name: "Pony 390 Fastback '68", price: 3100, seats: 2, trunk: "300 (40枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "AMERICAN_F", name: "Pony 500N", price: 15400, seats: 2, trunk: "300 (40枠)", engine: 4, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "AMERICAN_F", name: "Pony GT '15", price: 5100, seats: 2, trunk: "300 (40枠)", engine: 5, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "AMERICAN_F", name: "Faucus RS '17", price: 3500, seats: 4, trunk: "180 (40枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "AMERICAN_F", name: "Henesey Verocilaptor 6x6 '17", price: 5600, seats: 4, trunk: "408 (40枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "AMERICAN_F", name: "Pony Mach 1 '71", price: 3400, seats: 2, trunk: "388 (45枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "AMERICAN_F", name: "FGT '17", price: 11900, seats: 2, trunk: "88 (5枠)", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      // AMERICAN_P
-      { category: "AMERICAN_P", name: "Flamebird '70", price: 3200, seats: 2, trunk: "300 (40枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "AMERICAN_P", name: "GTJ '69", price: 3400, seats: 2, trunk: "300 (40枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      // AMERICAN_PLY
-      { category: "AMERICAN_PLY", name: "Road Running TX", price: 2900, seats: 2, trunk: "300 (40枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      // BRITISH_A
-      { category: "BRITISH_A", name: "BD12 '23", price: 9400, seats: 2, trunk: "150 (30枠)", engine: 2, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "BRITISH_A", name: "Vekter", price: 12000, seats: 2, trunk: "150 (40枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "BRITISH_A", name: "DB SV '19", price: 13100, seats: 2, trunk: "", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "BRITISH_A", name: "ADB S '07", price: 7500, seats: 2, trunk: "", engine: 4, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      // BRITISH_B
-      { category: "BRITISH_B", name: "Mon", price: 4800, seats: 1, trunk: "88 (5枠)", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      // BRITISH_L
-      { category: "BRITISH_L", name: "Exiege S '12", price: 4300, seats: 2, trunk: "88 (5枠)", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      // BRITISH_M
-      { category: "BRITISH_M", name: "M72S '17", price: 12800, seats: 2, trunk: "120 (20枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "BRITISH_M", name: "MW '25", price: 31000, seats: 2, trunk: "208 (25枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "BRITISH_M", name: "600L '19", price: 9500, seats: 2, trunk: "88 (5枠)", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      // BRITISH_MI
-      { category: "BRITISH_MI", name: "Minimum '59", price: 490, seats: 2, trunk: "180 (20枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      // BRITISH_N
-      { category: "BRITISH_N", name: "Super Coupe", price: 20900, seats: 2, trunk: "238 (45枠)", engine: 1, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      // BRITISH_R
-      { category: "BRITISH_R", name: "Fantom Eight", price: 6500, seats: 4, trunk: "200 (40枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      // DUBAI_W
-      { category: "DUBAI_W", name: "Fenry SS", price: 16800, seats: 2, trunk: "208 (25枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      // DUBAI_D
-      { category: "DUBAI_D", name: "XVI", price: 49300, seats: 2, trunk: "120 (20枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      // FRANCE_A
-      { category: "FRANCE_A", name: "Arpin A11 '17", price: 3300, seats: 2, trunk: "150 (40枠)", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      // FRANCE_B
-      { category: "FRANCE_B", name: "Veryan", price: 22200, seats: 2, trunk: "120 (20枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "FRANCE_B", name: "Boldie", price: 45800, seats: 2, trunk: "208 (25枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "FRANCE_B", name: "La Volture Noise", price: 38900, seats: 2, trunk: "120 (20枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "FRANCE_B", name: "Chilone", price: 37400, seats: 2, trunk: "120 (20枠)", engine: 0, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "FRANCE_B", name: "Centdieci", price: 40000, seats: 2, trunk: "208 (25枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "FRANCE_B", name: "tour '26", price: 53500, seats: 2, trunk: "", engine: null, brake: null, trans: null, test_drive: false, image: "", note: "" },
-      // FRANCE_P
-      { category: "FRANCE_P", name: "P26 WR", price: 5000, seats: 2, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "FRANCE_P", name: "P36 WR", price: 3100, seats: 2, trunk: "", engine: null, brake: null, trans: null, test_drive: true, image: "", note: "" },
-      // GERMAN_A
-      { category: "GERMAN_A", name: "RR8 '13", price: 7800, seats: 2, trunk: "88 (5枠)", engine: 1, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "GERMAN_A", name: "RR8 '20", price: 8100, seats: 2, trunk: "", engine: 4, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      // GERMAN_AP
-      { category: "GERMAN_AP", name: "Pro Evolution '13", price: 14900, seats: 2, trunk: "208 (25枠)", engine: 1, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "GERMAN_AP", name: "Intese Emo OD", price: 14000, seats: 2, trunk: "150 (30枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "GERMAN_AP", name: "Enlaged", price: 16400, seats: 2, trunk: "88 (5枠)", engine: 1, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      // GERMAN_B
-      { category: "GERMAN_B", name: "E3 M36 '93", price: 3000, seats: 2, trunk: "88 (5枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "GERMAN_B", name: "E5 M60 '06", price: 5500, seats: 4, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "GERMAN_B", name: "F8 M92 '19", price: 8200, seats: 2, trunk: "150 (30枠)", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      // GERMAN_M
-      { category: "GERMAN_M", name: "MB T63 S", price: 8700, seats: 4, trunk: "150 (30枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "GERMAN_M", name: "MBGT BS '20", price: 10500, seats: 2, trunk: "88 (5枠)", engine: 1, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "GERMAN_M", name: "MBOne '21", price: 18500, seats: 2, trunk: "88 (5枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "GERMAN_M", name: "Sprint 21", price: 970, seats: 4, trunk: "600 (50枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "GERMAN_M", name: "MB G55 '25", price: 3200, seats: 4, trunk: "200 (40枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      // GERMAN_P
-      { category: "GERMAN_P", name: "30 T 3.3 '78", price: 3700, seats: 2, trunk: "150 (30枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "GERMAN_P", name: "92 TS '23", price: 11400, seats: 2, trunk: "150 (30枠)", engine: 1, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "GERMAN_P", name: "97 T3", price: 6000, seats: 2, trunk: "238 (35枠)", engine: 4, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "GERMAN_P", name: "18 T4 '24", price: 6600, seats: 2, trunk: "150 (30枠)", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "GERMAN_P", name: "Mackan", price: 6600, seats: 4, trunk: "400 (40枠)", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "GERMAN_P", name: "18 S '13", price: 21200, seats: 2, trunk: "88 (5枠)", engine: 1, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      // ITALY_F
-      { category: "ITALY_F", name: "48 Pasta", price: 12600, seats: 2, trunk: "150 (30枠)", engine: 3, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "ITALY_F", name: "48 Pasta Roadster", price: 12400, seats: 2, trunk: "180 (20枠)", engine: 3, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "ITALY_F", name: "51 Testa", price: 5100, seats: 2, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "ITALY_F", name: "FXCK", price: 20800, seats: 2, trunk: "120 (20枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "ITALY_F", name: "FS90 X Stra '24", price: 19900, seats: 2, trunk: "120 (20枠)", engine: 1, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "ITALY_F", name: "Ent F", price: 10900, seats: 2, trunk: "120 (20枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "ITALY_F", name: "I80", price: 20500, seats: 2, trunk: "88 (5枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "ITALY_F", name: "FF-25", price: 20700, seats: 1, trunk: "", engine: 3, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      // ITALY_L
-      { category: "ITALY_L", name: "Cuntash 5000 '88", price: 5600, seats: 2, trunk: "200 (30枠)", engine: 4, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "ITALY_L", name: "Ulakan", price: 9100, seats: 2, trunk: "150 (30枠)", engine: 1, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "ITALY_L", name: "Ulus Benatuce '21", price: 11400, seats: 4, trunk: "400 (40枠)", engine: 1, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "ITALY_L", name: "Levelt '24", price: 15800, seats: 2, trunk: "120 (20枠)", engine: 1, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "ITALY_L", name: "Abemtadol SJ63", price: 12600, seats: 2, trunk: "120 (20枠)", engine: 1, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "ITALY_L", name: "Venen", price: 12300, seats: 2, trunk: "120 (20枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "ITALY_L", name: "Lebenton", price: 10300, seats: 2, trunk: "120 (20枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "ITALY_L", name: "Mulsielago LB EVO", price: 10100, seats: 2, trunk: "120 (20枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "ITALY_L", name: "Trezo Milenio Concept", price: 21200, seats: 2, trunk: "120 (20枠)", engine: 2, brake: 0, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "ITALY_L", name: "Ulakan ST", price: 9400, seats: 2, trunk: "", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "ITALY_L", name: "Femenome '26", price: 28700, seats: 2, trunk: "", engine: 1, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "ITALY_L", name: "Gallrdo", price: 7300, seats: 2, trunk: "", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "ITALY_L", name: "Reverto", price: 26800, seats: 2, trunk: "120 (20枠)", engine: 1, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      // ITALY_LA
-      { category: "ITALY_LA", name: "Delte Inte", price: 2500, seats: 4, trunk: "200 (40枠)", engine: 4, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      // ITALY_M
-      { category: "ITALY_M", name: "MC1", price: 10500, seats: 2, trunk: "120 (20枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      // ITALY_P
-      { category: "ITALY_P", name: "Uayla R '21", price: 15200, seats: 2, trunk: "120 (20枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      // JAPAN_D
-      { category: "JAPAN_D", name: "Coupen", price: 600, seats: 2, trunk: "180 (20枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      // JAPAN_H
-      { category: "JAPAN_H", name: "Active A3", price: 340, seats: 2, trunk: "150 (30枠)", engine: 0, brake: 0, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_H", name: "Civil R E9", price: 1900, seats: 2, trunk: "180 (20枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_H", name: "S2K A2", price: 2400, seats: 2, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_H", name: "Town", price: 850, seats: 2, trunk: "180 (20枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_H", name: "X-R A1 '92", price: 3100, seats: 2, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_H", name: "X C1 '16", price: 7300, seats: 2, trunk: "150 (40枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_H", name: "Imtegla R", price: 2100, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_H", name: "Civil R F5 '23", price: 3900, seats: 4, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      // JAPAN_M
-      { category: "JAPAN_M", name: "Convertible MA8", price: 1600, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_M", name: "Family GT '89", price: 2000, seats: 4, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_M", name: "RC-7", price: 2500, seats: 2, trunk: "120 (20枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_M", name: "RD-7", price: 3100, seats: 2, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_M", name: "MZ-1", price: 570, seats: 2, trunk: "88 (5枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_M", name: "RD-7 Good Luck", price: 3900, seats: 2, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_M", name: "F-ly", price: 6300, seats: 2, trunk: "", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      // JAPAN_L
-      { category: "JAPAN_L", name: "LC500 '21", price: 6500, seats: 2, trunk: "88 (5枠)", engine: 4, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_L", name: "LF nur '11", price: 7600, seats: 2, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      // JAPAN_MI
-      { category: "JAPAN_MI", name: "Lanser Evo IX MR", price: 3500, seats: 4, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_MI", name: "Lanser Evo X", price: 3500, seats: 4, trunk: "150 (40枠)", engine: 4, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_MI", name: "Star rion ESR '88", price: 2400, seats: 2, trunk: "150 (40枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_MI", name: "Tlyton '19", price: 1500, seats: 4, trunk: "400 (40枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_MI", name: "Lanser Evo VI TM '00", price: 3300, seats: 2, trunk: "180 (20枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_MI", name: "MI3000 '91", price: 3400, seats: 2, trunk: "88 (5枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_MI", name: "Lanser Evo III", price: 2900, seats: 4, trunk: "", engine: 4, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      // JAPAN_N
-      { category: "JAPAN_N", name: "Fairgirl 34", price: 3600, seats: 2, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_N", name: "Fairgirl R 34 Ni '24", price: 4700, seats: 2, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_N", name: "GT35 '07", price: 6900, seats: 2, trunk: "150 (30枠)", engine: 2, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_N", name: "Silv 13 '89", price: 2500, seats: 4, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_N", name: "Skywire 2000", price: 1300, seats: 4, trunk: "180 (40枠)", engine: 4, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_N", name: "Skywire GT32", price: 3400, seats: 2, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_N", name: "Skywire GT34", price: 3600, seats: 2, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_N", name: "Skywire Sedan 36 '06", price: 3300, seats: 4, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_N", name: "DUTSAN S10", price: 1300, seats: 2, trunk: "200 (40枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_N", name: "Fairgirl 30 '69", price: 1400, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_N", name: "Skywire 34 Custom", price: 3100, seats: 4, trunk: "200 (40枠)", engine: 5, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_N", name: "240", price: 2500, seats: 4, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_N", name: "Silv 15 '02", price: 2700, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_N", name: "Skywire GT33 V '95", price: 3500, seats: 2, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_N", name: "GT35 ITALY50", price: 12200, seats: 2, trunk: "", engine: null, brake: null, trans: null, test_drive: false, image: "", note: "" },
-      // JAPAN_SUB
-      { category: "JAPAN_SUB", name: "Arcyaune SUVX '91", price: 2600, seats: 2, trunk: "150 (40枠)", engine: 4, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_SUB", name: "Implez 2B ST '98", price: 3300, seats: 2, trunk: "88 (5枠)", engine: 4, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_SUB", name: "Implez WR ST '05", price: 3400, seats: 4, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      // JAPAN_SUZ
-      { category: "JAPAN_SUZ", name: "Espresso '95", price: 600, seats: 2, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      // JAPAN_T
-      { category: "JAPAN_T", name: "2KGT '67", price: 1300, seats: 2, trunk: "200 (40枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_T", name: "Arfard HV '18", price: 1100, seats: 4, trunk: "400 (40枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_T", name: "Corola L '83", price: 1300, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_T", name: "Price '09", price: 1200, seats: 4, trunk: "180 (20枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_T", name: "Sapla '98", price: 3900, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_T", name: "Sprint T '83", price: 1300, seats: 2, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_T", name: "Z6 '12", price: 2200, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_T", name: "High Ace Hyper GL Sport", price: 1000, seats: 2, trunk: "600 (50枠)", engine: 3, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_T", name: "RR Corola '24", price: 3500, seats: 4, trunk: "200 (40枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_T", name: "RR bitz '22", price: 3600, seats: 2, trunk: "150 (30枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_T", name: "MR Sport '02", price: 1700, seats: 2, trunk: "150 (30枠)", engine: 5, brake: 3, trans: 4, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_T", name: "Mr two '88", price: 1300, seats: 2, trunk: "", engine: 5, brake: 3, trans: 3, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_T", name: "Crowny S 21", price: 3400, seats: 4, trunk: "", engine: 5, brake: 3, trans: 2, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_T", name: "Cersiore 30", price: 3300, seats: 2, trunk: "", engine: null, brake: null, trans: null, test_drive: false, image: "", note: "" },
-      { category: "JAPAN_T", name: "RR010", price: 16100, seats: 1, trunk: "", engine: null, brake: null, trans: null, test_drive: false, image: "", note: "" },
-      // SWEDEN_K
-      { category: "SWEDEN_K", name: "Ageria RS '17", price: 25200, seats: 2, trunk: "88 (5枠)", engine: 0, brake: 3, trans: 0, test_drive: false, image: "", note: "" },
-      { category: "SWEDEN_K", name: "Jasco '20", price: 25300, seats: 2, trunk: "120 (20枠)", engine: 0, brake: 3, trans: 1, test_drive: false, image: "", note: "" },
-      // SWEDEN_V
-      { category: "SWEDEN_V", name: "Grobetlott", price: 2400, seats: 2, trunk: "900 (75枠)", engine: 4, brake: 3, trans: 3, test_drive: false, image: "", note: "" }
-    ];
 
     const CATEGORY_ORDER = [
       "コンパクト", "SUV", "オフロード", "クラシックスポーツ", "セダン", "スポーツ",
@@ -922,16 +570,6 @@
     document.getElementById("logoutBtn").onclick = async () => {
       await sb.auth.signOut();
       await refreshAuth();
-      await fetchVehicles();
-    };
-
-    document.getElementById("seedBtn").onclick = async () => {
-      if (!DEFAULT_VEHICLES.length) return;
-      if (vehicles.length > 0 && !confirm(`すでに${vehicles.length}件登録されています。さらに${DEFAULT_VEHICLES.length}件を追加しますか？`)) return;
-      if (vehicles.length === 0 && !confirm(`${DEFAULT_VEHICLES.length}件をSupabaseに一括投入しますか？`)) return;
-      const { error } = await sb.from("vehicles").insert(DEFAULT_VEHICLES);
-      if (error) return alert("投入失敗: " + error.message);
-      alert("投入が完了しました！");
       await fetchVehicles();
     };
 
