@@ -266,4 +266,466 @@
       <form id="loginForm" class="form-grid">
         <label class="full">メールアドレス<input id="loginEmail" type="email" required /></label>
         <label class="full">パスワード<input id="loginPassword" type="password" required /></label>
-        <div class="full" style="display:flex; gap:8px; justify-
+        <div class="full" style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px;">
+          <button type="button" class="btn btn-sub" id="closeLoginModal">閉じる</button>
+          <button type="submit" class="btn">ログイン</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 画像拡大モーダル -->
+  <div class="modal-backdrop" id="previewModal">
+    <div class="modal" style="text-align:center;">
+      <img id="previewImg" style="max-width:100%; max-height:75vh; border-radius:4px;" />
+      <div style="margin-top:10px;"><button type="button" class="btn btn-sub" id="closePreviewModal">閉じる</button></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://spgrprqstvgxbnomlsrb.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_UCv6VNKCcDX5adYaGggY2g_gTDOAZUa";
+    const BUCKET_NAME = "vehicle-images";
+
+    const ENG_PRICES = { 1: 10000000, 2: 20000000, 3: 30000000, 4: 40000000, 5: 50000000 };
+    const BRK_PRICES = { 1: 100000, 2: 1000000, 3: 3000000 };
+    const TRN_PRICES = { 1: 10000000, 2: 20000000, 3: 30000000, 4: 40000000 };
+    const HARNESS_PRICE = 1000000;
+    const ARMOR_PRICE = 15000000;
+    const TURBO_PRICE = 10000000;
+    const WEAR_LV3_ALL = 5000000;
+
+    const MAIN_CATEGORIES = [
+      "コンパクト", "SUV", "オフロード", "クラシックスポーツ", "セダン", "スポーツ",
+      "スーパーカー", "バイク", "バン", "トラック", "ドリフト", "その他", "RACE"
+    ];
+    const MAKER_CATEGORIES = [
+      "AMERICAN_CAD", "AMERICAN_CHE", "AMERICAN_D", "AMERICAN_F",
+      "AMERICAN_P", "AMERICAN_PLY", "BRITISH_A", "BRITISH_B", "BRITISH_L",
+      "BRITISH_M", "BRITISH_MI", "BRITISH_N", "BRITISH_R", "DUBAI_W", "DUBAI_D",
+      "FRANCE_A", "FRANCE_B", "FRANCE_P", "GERMAN_A", "GERMAN_AP", "GERMAN_B",
+      "GERMAN_M", "GERMAN_P", "ITALY_F", "ITALY_L", "ITALY_LA", "ITALY_M", "ITALY_P",
+      "JAPAN_D", "JAPAN_H", "JAPAN_M", "JAPAN_L", "JAPAN_MI", "JAPAN_N",
+      "JAPAN_SUB", "JAPAN_SUZ", "JAPAN_T", "SWEDEN_K", "SWEDEN_V"
+    ];
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let vehicles = [];
+    let activeCategory = "ALL";
+    let activeMaker = "ALL";
+    let isTableView = false;
+    let currentUser = null;
+
+    const statusText = document.getElementById("statusText");
+    const catalogContainer = document.getElementById("catalogContainer");
+    const categoryTabs = document.getElementById("categoryTabs");
+    const makerSelect = document.getElementById("makerSelect");
+    const tooltip = document.getElementById("fullCustomTooltip");
+
+    function setStatus(msg) { statusText.textContent = msg; }
+    function yen(n) { return "¥" + Number(n || 0).toLocaleString(); }
+    function escapeHtml(str = "") {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+    function getImgSrc(v) {
+      if (v.image && v.image.trim()) return v.image.trim();
+      const safeName = String(v.name || "").replace(/[\\/:*?"<>|]/g, "");
+      return `./images/${encodeURIComponent(safeName)}.png`;
+    }
+    function renderTestDriveBadge(v) {
+      return v.test_drive ? `<span class="badge-td">試乗可（フルカスタム済）</span>` : `<span class="badge-td-off">-</span>`;
+    }
+
+    function calcVehicleFullCustom(v) {
+      const bodyPrice = v.price != null ? Number(v.price) * 10000 : 0;
+      const engLv = Math.min(5, Math.max(1, Number(v.engine) || 5));
+      const brkLv = Math.min(3, Math.max(1, Number(v.brake) || 3));
+      const trnLv = Math.min(4, Math.max(1, Number(v.trans) || 4));
+      const engPrice = ENG_PRICES[engLv] ?? ENG_PRICES[5];
+      const brkPrice = BRK_PRICES[brkLv] ?? BRK_PRICES[3];
+      const trnPrice = TRN_PRICES[trnLv] ?? TRN_PRICES[4];
+      const partsPrice = engPrice + brkPrice + trnPrice + HARNESS_PRICE + ARMOR_PRICE + TURBO_PRICE + WEAR_LV3_ALL;
+      return { bodyPrice, engLv, engPrice, brkLv, brkPrice, trnLv, trnPrice, partsPrice, total: bodyPrice + partsPrice };
+    }
+
+    function positionTooltip(e) {
+      const pad = 16;
+      const rect = tooltip.getBoundingClientRect();
+      let x = e.clientX + pad;
+      let y = e.clientY + pad;
+      if (x + rect.width > window.innerWidth - 8) x = Math.max(8, e.clientX - rect.width - pad);
+      if (y + rect.height > window.innerHeight - 8) y = Math.max(8, e.clientY - rect.height - pad);
+      tooltip.style.left = x + "px";
+      tooltip.style.top = y + "px";
+    }
+
+    window.showVehicleCustomTooltip = (e, id) => {
+      const v = vehicles.find(x => x.id === id);
+      if (!v) return;
+      const c = calcVehicleFullCustom(v);
+      tooltip.innerHTML = `
+        <div class="tt-title">${escapeHtml(v.name)}（フルカスタム目安）</div>
+        <div class="tt-row"><span>車体代</span><span>${v.price != null ? yen(c.bodyPrice) : "未設定"}</span></div>
+        <div class="tt-row"><span>エンジン Lv.${c.engLv}</span><span>${yen(c.engPrice)}</span></div>
+        <div class="tt-row"><span>ブレーキ Lv.${c.brkLv}</span><span>${yen(c.brkPrice)}</span></div>
+        <div class="tt-row"><span>ミッション Lv.${c.trnLv}</span><span>${yen(c.trnPrice)}</span></div>
+        <div class="tt-row"><span>ハーネス/アーマー/ターボ</span><span>${yen(HARNESS_PRICE + ARMOR_PRICE + TURBO_PRICE)}</span></div>
+        <div class="tt-row"><span>劣化抑制 Lv.3 一式</span><span>${yen(WEAR_LV3_ALL)}</span></div>
+        <div class="tt-total"><span>合計</span><span>${yen(c.total)}</span></div>
+      `;
+      tooltip.style.display = "block";
+      positionTooltip(e);
+    };
+    window.moveVehicleCustomTooltip = (e) => {
+      if (tooltip.style.display === "block") positionTooltip(e);
+    };
+    window.hideVehicleCustomTooltip = () => {
+      tooltip.style.display = "none";
+    };
+
+    async function refreshAuth() {
+      const { data } = await sb.auth.getSession();
+      currentUser = data.session?.user ?? null;
+      document.body.classList.toggle("is-authed", Boolean(currentUser));
+      document.getElementById("loginBtn").style.display = currentUser ? "none" : "inline-flex";
+    }
+
+    async function fetchVehicles() {
+      const { data, error } = await sb.from("vehicles").select("*").order("id", { ascending: true });
+      if (error) { setStatus("取得エラー: " + error.message); return; }
+      vehicles = data || [];
+      renderTabs();
+      renderMakerSelect();
+      renderCatalog();
+      populateCalcSelect();
+      setStatus(`${currentUser ? "編集モード" : "閲覧モード"} / ${vehicles.length}件`);
+    }
+
+    function renderTabs() {
+      const present = new Set(vehicles.map(v => v.category).filter(Boolean));
+      const mainOrdered = MAIN_CATEGORIES.filter(c => present.has(c));
+      const extraMains = [...present].filter(c => !MAIN_CATEGORIES.includes(c) && !MAKER_CATEGORIES.includes(c));
+      const cats = ["ALL", ...mainOrdered, ...extraMains];
+      categoryTabs.innerHTML = cats.map(c =>
+        `<button class="tab ${c === activeCategory ? "active" : ""}" data-cat="${escapeHtml(c)}">${c === "ALL" ? "すべて" : escapeHtml(c)}</button>`
+      ).join("");
+      categoryTabs.querySelectorAll(".tab").forEach(btn => {
+        btn.onclick = () => {
+          activeCategory = btn.dataset.cat;
+          renderTabs();
+          renderCatalog();
+        };
+      });
+    }
+
+    function renderMakerSelect() {
+      const present = new Set(vehicles.map(v => v.category).filter(Boolean));
+      const makers = MAKER_CATEGORIES.filter(c => present.has(c));
+      const groups = [
+        ["アメリカ", makers.filter(c => c.startsWith("AMERICAN_"))],
+        ["イギリス", makers.filter(c => c.startsWith("BRITISH_"))],
+        ["ドバイ", makers.filter(c => c.startsWith("DUBAI_"))],
+        ["フランス", makers.filter(c => c.startsWith("FRANCE_"))],
+        ["ドイツ", makers.filter(c => c.startsWith("GERMAN_"))],
+        ["イタリア", makers.filter(c => c.startsWith("ITALY_"))],
+        ["日本", makers.filter(c => c.startsWith("JAPAN_"))],
+        ["スウェーデン", makers.filter(c => c.startsWith("SWEDEN_"))]
+      ].filter(([, list]) => list.length > 0);
+
+      makerSelect.innerHTML = `<option value="ALL">メーカー：すべて</option>` + groups.map(([label, list]) =>
+        `<optgroup label="${escapeHtml(label)}">${list.map(c =>
+          `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`
+        ).join("")}</optgroup>`
+      ).join("");
+      makerSelect.value = activeMaker;
+    }
+
+    function getFilteredVehicles() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const tdOnly = document.getElementById("testDriveOnly").checked;
+      const sort = document.getElementById("sortSelect").value;
+      const list = vehicles.filter(v => {
+        const makerOk = activeMaker === "ALL" || v.category === activeMaker;
+        const catOk = activeMaker !== "ALL" || activeCategory === "ALL" || v.category === activeCategory;
+        const tdOk = !tdOnly || Boolean(v.test_drive);
+        const qOk = !q || `${v.name} ${v.category} ${v.note || ""}`.toLowerCase().includes(q);
+        return makerOk && catOk && tdOk && qOk;
+      });
+      if (sort === "price-asc") list.sort((a, b) => (a.price ?? 1e9) - (b.price ?? 1e9));
+      else if (sort === "price-desc") list.sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
+      else if (sort === "seats-desc") list.sort((a, b) => (b.seats ?? -1) - (a.seats ?? -1));
+      else if (sort === "name-asc") list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+      return list;
+    }
+
+    function renderCatalog() {
+      const list = getFilteredVehicles();
+      if (!list.length) {
+        catalogContainer.innerHTML = `<p class="meta">該当する車両がありません。</p>`;
+        return;
+      }
+      if (isTableView) {
+        catalogContainer.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>画像</th><th>カテゴリ</th><th>車名</th><th>試乗</th><th class="num">価格（万円）</th><th class="num">定員</th><th>トランク</th><th class="num">ENG</th><th class="num">BRK</th><th class="num">TRN</th><th>備考</th><th class="auth-only">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map(v => {
+                  const src = getImgSrc(v);
+                  return `
+                  <tr onmouseenter="showVehicleCustomTooltip(event,${v.id})" onmousemove="moveVehicleCustomTooltip(event)" onmouseleave="hideVehicleCustomTooltip()">
+                    <td><img class="thumb" src="${escapeHtml(src)}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" onclick="openPreview('${escapeHtml(src)}')"><span class="thumb-empty" style="display:none;">No Image</span></td>
+                    <td>${escapeHtml(v.category)}</td>
+                    <td>${escapeHtml(v.name)}</td>
+                    <td>${renderTestDriveBadge(v)}</td>
+                    <td class="num">${v.price != null ? Number(v.price).toLocaleString() : "-"}</td>
+                    <td class="num">${v.seats ?? "-"}</td>
+                    <td>${escapeHtml(v.trunk || "-")}</td>
+                    <td class="num">${v.engine ?? "-"}</td>
+                    <td class="num">${v.brake ?? "-"}</td>
+                    <td class="num">${v.trans ?? "-"}</td>
+                    <td>${escapeHtml(v.note || "")}</td>
+                    <td class="auth-only">
+                      <button class="btn btn-sub" onclick="openEditModal(${v.id})">編集</button>
+                      <button class="btn btn-danger" onclick="deleteVehicle(${v.id})">削除</button>
+                    </td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>`;
+        return;
+      }
+      catalogContainer.innerHTML = `<div class="cards">${list.map(v => {
+        const src = getImgSrc(v);
+        return `
+        <article class="card" onmouseenter="showVehicleCustomTooltip(event,${v.id})" onmousemove="moveVehicleCustomTooltip(event)" onmouseleave="hideVehicleCustomTooltip()">
+          <div class="card-media">
+            <img src="${escapeHtml(src)}" alt="${escapeHtml(v.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" onclick="openPreview('${escapeHtml(src)}')">
+            <span style="display:none;">No Image</span>
+          </div>
+          <div class="card-body">
+            <div class="card-cat">
+              <span>${escapeHtml(v.category)}</span>
+              ${v.test_drive ? `<span class="badge-td">試乗可（フルカスタム済）</span>` : ""}
+            </div>
+            <div class="card-title">${escapeHtml(v.name)}</div>
+            <div class="meta">定員 ${v.seats ?? "-"} / E:${v.engine ?? "-"} B:${v.brake ?? "-"} T:${v.trans ?? "-"}</div>
+            ${v.note ? `<div class="meta">${escapeHtml(v.note)}</div>` : ""}
+            <div class="card-meta">
+              <span>${v.price != null ? Number(v.price).toLocaleString() + "万円" : "価格未設定"}</span>
+              <span>${escapeHtml(v.trunk || "")}</span>
+            </div>
+            <div class="auth-only" style="gap:6px;margin-top:8px;">
+              <button class="btn btn-sub" onclick="openEditModal(${v.id})">編集</button>
+              <button class="btn btn-danger" onclick="deleteVehicle(${v.id})">削除</button>
+            </div>
+          </div>
+        </article>`;
+      }).join("")}</div>`;
+    }
+
+    function populateCalcSelect() {
+      const sel = document.getElementById("calcVehicleSelect");
+      const cur = sel.value;
+      sel.innerHTML = `<option value="">車両を選ばない（パーツのみ）</option>` + vehicles.map(v =>
+        `<option value="${v.id}">${escapeHtml(v.name)}（${v.price != null ? v.price + "万円" : "価格未設定"}）</option>`
+      ).join("");
+      if (cur) sel.value = cur;
+      updateCalcModal();
+    }
+
+    function updateCalcModal() {
+      const id = Number(document.getElementById("calcVehicleSelect").value || 0);
+      const v = vehicles.find(x => x.id === id);
+      const bodyPrice = v && v.price != null ? Number(v.price) * 10000 : 0;
+      const engLv = Number(document.getElementById("calcEng").value);
+      const brkLv = Number(document.getElementById("calcBrk").value);
+      const trnLv = Number(document.getElementById("calcTrn").value);
+      const wearPrice = Number(document.getElementById("calcWear").value);
+      const harness = document.getElementById("calcHarness").checked ? HARNESS_PRICE : 0;
+      const armor = document.getElementById("calcArmor").checked ? ARMOR_PRICE : 0;
+      const turbo = document.getElementById("calcTurbo").checked ? TURBO_PRICE : 0;
+
+      const engPrice = ENG_PRICES[engLv] || 0;
+      const brkPrice = BRK_PRICES[brkLv] || 0;
+      const trnPrice = TRN_PRICES[trnLv] || 0;
+      const total = bodyPrice + engPrice + brkPrice + trnPrice + wearPrice + harness + armor + turbo;
+
+      const lines = [
+        ["車体代" + (v ? `（${v.name}）` : ""), yen(bodyPrice)],
+        [`エンジン Lv.${engLv}`, yen(engPrice)],
+        [`ブレーキ Lv.${brkLv}`, yen(brkPrice)],
+        [`トランスミッション Lv.${trnLv}`, yen(trnPrice)],
+        ["劣化抑制パーツ", yen(wearPrice)],
+        ["レーシングハーネス", yen(harness)],
+        ["車両用アーマー", yen(armor)],
+        ["ターボ", yen(turbo)]
+      ];
+      document.getElementById("calcBreakdown").innerHTML =
+        lines.map(([k, val]) => `<div class="tt-row" style="color:var(--ink);"><span>${escapeHtml(k)}</span><span>${val}</span></div>`).join("") +
+        `<div class="tt-total" style="color:var(--accent);"><span>車体代込み 合計</span><span>${yen(total)}</span></div>`;
+      window.__lastCalcText = lines.map(([k, val]) => `${k}: ${val}`).join("\n") + `\n合計: ${yen(total)}`;
+    }
+
+    window.openPreview = (url) => {
+      document.getElementById("previewImg").src = url;
+      document.getElementById("previewModal").classList.add("open");
+    };
+
+    window.openEditModal = (id) => {
+      const v = vehicles.find(x => x.id === id);
+      document.getElementById("modalTitle").textContent = v ? "車両編集" : "車両追加";
+      document.getElementById("v_id").value = v?.id ?? "";
+      document.getElementById("v_category").value = v?.category ?? "";
+      document.getElementById("v_name").value = v?.name ?? "";
+      document.getElementById("v_price").value = v?.price ?? "";
+      document.getElementById("v_seats").value = v?.seats ?? "";
+      document.getElementById("v_trunk").value = v?.trunk ?? "";
+      document.getElementById("v_test_drive").value = String(Boolean(v?.test_drive));
+      document.getElementById("v_engine").value = v?.engine ?? "";
+      document.getElementById("v_brake").value = v?.brake ?? "";
+      document.getElementById("v_trans").value = v?.trans ?? "";
+      document.getElementById("v_image").value = v?.image ?? "";
+      document.getElementById("v_image_file").value = "";
+      document.getElementById("v_note").value = v?.note ?? "";
+      document.getElementById("vehicleModal").classList.add("open");
+    };
+
+    window.deleteVehicle = async (id) => {
+      if (!currentUser) return alert("ログインしてください");
+      if (!confirm("この車両を削除しますか？")) return;
+      const { error } = await sb.from("vehicles").delete().eq("id", id);
+      if (error) return alert("削除失敗: " + error.message);
+      await fetchVehicles();
+    };
+
+    async function uploadImageIfSelected() {
+      const file = document.getElementById("v_image_file").files[0];
+      if (!file) return document.getElementById("v_image").value.trim();
+      const ext = file.name.split(".").pop() || "png";
+      const path = `vehicles/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const { error } = await sb.storage.from(BUCKET_NAME).upload(path, file, { upsert: false });
+      if (error) throw new Error("画像アップロード失敗: " + error.message);
+      const { data } = sb.storage.from(BUCKET_NAME).getPublicUrl(path);
+      return data.publicUrl;
+    }
+
+    document.getElementById("vehicleForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return alert("ログインしてください");
+      const btn = document.getElementById("saveVehicleBtn");
+      btn.disabled = true;
+      try {
+        const imageUrl = await uploadImageIfSelected();
+        const idVal = document.getElementById("v_id").value;
+        const payload = {
+          category: document.getElementById("v_category").value.trim(),
+          name: document.getElementById("v_name").value.trim(),
+          price: document.getElementById("v_price").value !== "" ? Number(document.getElementById("v_price").value) : null,
+          seats: document.getElementById("v_seats").value !== "" ? Number(document.getElementById("v_seats").value) : null,
+          trunk: document.getElementById("v_trunk").value.trim(),
+          test_drive: document.getElementById("v_test_drive").value === "true",
+          engine: document.getElementById("v_engine").value !== "" ? Number(document.getElementById("v_engine").value) : null,
+          brake: document.getElementById("v_brake").value !== "" ? Number(document.getElementById("v_brake").value) : null,
+          trans: document.getElementById("v_trans").value !== "" ? Number(document.getElementById("v_trans").value) : null,
+          image: imageUrl,
+          note: document.getElementById("v_note").value.trim(),
+          updated_at: new Date().toISOString()
+        };
+        const res = idVal
+          ? await sb.from("vehicles").update(payload).eq("id", Number(idVal))
+          : await sb.from("vehicles").insert(payload);
+        if (res.error) throw new Error(res.error.message);
+        document.getElementById("vehicleModal").classList.remove("open");
+        await fetchVehicles();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    document.getElementById("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return alert("ログイン失敗: " + error.message);
+      document.getElementById("loginModal").classList.remove("open");
+      await refreshAuth();
+      await fetchVehicles();
+    };
+
+    document.getElementById("logoutBtn").onclick = async () => {
+      await sb.auth.signOut();
+      await refreshAuth();
+      await fetchVehicles();
+    };
+
+    document.getElementById("openCalcBtn").onclick = () => {
+      updateCalcModal();
+      document.getElementById("calcModal").classList.add("open");
+    };
+    document.getElementById("closeCalcModal").onclick = () => document.getElementById("calcModal").classList.remove("open");
+    document.getElementById("copyCalcBtn").onclick = async () => {
+      if (!window.__lastCalcText) return;
+      await navigator.clipboard.writeText(window.__lastCalcText);
+      alert("見積をコピーしました");
+    };
+    ["calcVehicleSelect", "calcEng", "calcBrk", "calcTrn", "calcWear", "calcHarness", "calcArmor", "calcTurbo"].forEach(id => {
+      document.getElementById(id).onchange = (e) => {
+        if (id === "calcVehicleSelect") {
+          const v = vehicles.find(x => x.id === Number(e.target.value));
+          if (v) {
+            if (v.engine) document.getElementById("calcEng").value = String(Math.min(5, Math.max(1, Number(v.engine))));
+            if (v.brake) document.getElementById("calcBrk").value = String(Math.min(3, Math.max(1, Number(v.brake))));
+            if (v.trans) document.getElementById("calcTrn").value = String(Math.min(4, Math.max(1, Number(v.trans))));
+          }
+        }
+        updateCalcModal();
+      };
+    });
+
+    document.getElementById("addVehicleBtn").onclick = () => openEditModal(null);
+    document.getElementById("loginBtn").onclick = () => document.getElementById("loginModal").classList.add("open");
+    document.getElementById("closeVehicleModal").onclick = () => document.getElementById("vehicleModal").classList.remove("open");
+    document.getElementById("closeLoginModal").onclick = () => document.getElementById("loginModal").classList.remove("open");
+    document.getElementById("closePreviewModal").onclick = () => document.getElementById("previewModal").classList.remove("open");
+    document.getElementById("searchInput").oninput = renderCatalog;
+    makerSelect.onchange = (e) => {
+      activeMaker = e.target.value;
+      renderCatalog();
+    };
+    document.getElementById("testDriveOnly").onchange = renderCatalog;
+    document.getElementById("sortSelect").onchange = renderCatalog;
+    document.getElementById("btnTable").onclick = () => {
+      isTableView = true;
+      document.getElementById("btnTable").classList.add("active");
+      document.getElementById("btnCards").classList.remove("active");
+      renderCatalog();
+    };
+    document.getElementById("btnCards").onclick = () => {
+      isTableView = false;
+      document.getElementById("btnCards").classList.add("active");
+      document.getElementById("btnTable").classList.remove("active");
+      renderCatalog();
+    };
+
+    sb.channel("vehicles-realtime")
+      .on("postgres_changes", { event: "*", schema: "public", table: "vehicles" }, () => fetchVehicles())
+      .subscribe();
+
+    (async () => {
+      await refreshAuth();
+      await fetchVehicles();
+    })();
+  </script>
+</body>
+</html>
