@@ -71,6 +71,25 @@
       padding: 7px 10px; border: 1px solid var(--border); background: #fffdf8;
       color: var(--ink); font-family: inherit; font-size: 0.9rem; border-radius: 3px;
     }
+    select.maker-select.is-all {
+      color: var(--muted);
+      background: #f7f1e5;
+    }
+    select.maker-select optgroup {
+      color: #8c775c;
+      background: #ebe0ca;
+      font-style: normal;
+      font-weight: bold;
+    }
+    select.maker-select option {
+      color: var(--ink);
+      background: #fffdf8;
+      font-weight: normal;
+    }
+    select.maker-select option.option-all {
+      color: #7a664e;
+      background: #f5ede0;
+    }
     input[type="search"] { min-width: 220px; flex: 1; }
     .view-switch { display: inline-flex; border: 1px solid var(--border); background: var(--paper); border-radius: 3px; overflow: hidden; }
     .view-btn { border: 0; background: transparent; color: var(--ink); padding: 7px 13px; cursor: pointer; font-family: inherit; font-size: 0.88rem; }
@@ -152,8 +171,8 @@
 
     <div class="controls">
       <input id="searchInput" type="search" placeholder="車名・カテゴリ・備考で検索..." />
-      <select id="makerSelect" title="国・メーカー別絞り込み">
-        <option value="ALL">すべて</option>
+      <select id="makerSelect" class="maker-select is-all" title="国・メーカー別絞り込み">
+        <option value="ALL" class="option-all">すべて</option>
       </select>
       <label class="filter-check">
         <input id="testDriveOnly" type="checkbox" />
@@ -455,6 +474,10 @@
       });
     }
 
+    function syncMakerSelectStyle() {
+      makerSelect.classList.toggle("is-all", activeMaker === "ALL");
+    }
+
     function renderMakerSelect() {
       const present = new Set(vehicles.map(v => v.category).filter(Boolean));
       const makers = MAKER_CATEGORIES.filter(c => present.has(c));
@@ -473,10 +496,11 @@
       }).join("");
 
       makerSelect.innerHTML =
-        `<option value="ALL">すべて</option>` +
+        `<option value="ALL" class="option-all">すべて</option>` +
         (countryOptions ? `<optgroup label="国別">${countryOptions}</optgroup>` : "") +
         makerGroups;
       makerSelect.value = activeMaker;
+      syncMakerSelectStyle();
     }
 
     function getFilteredVehicles() {
@@ -755,6 +779,7 @@
     document.getElementById("searchInput").oninput = renderCatalog;
     makerSelect.onchange = (e) => {
       activeMaker = e.target.value;
+      syncMakerSelectStyle();
       renderCatalog();
     };
     document.getElementById("testDriveOnly").onchange = renderCatalog;
