@@ -63,6 +63,9 @@
       display: inline-block; padding: 2px 7px; border-radius: 3px;
       font-size: 0.75rem; font-weight: bold; background: #2f5d3a; color: #fffaf0; white-space: nowrap;
     }
+    .badge-td-tuned {
+      background: #2b4c7e;
+    }
     .badge-td-off { color: var(--muted); font-size: 0.78rem; }
     input[type="search"], input[type="text"], input[type="number"], input[type="email"], input[type="password"], select, textarea {
       padding: 7px 10px; border: 1px solid var(--border); background: #fffdf8;
@@ -73,7 +76,6 @@
     .view-btn { border: 0; background: transparent; color: var(--ink); padding: 7px 13px; cursor: pointer; font-family: inherit; font-size: 0.88rem; }
     .view-btn.active { background: var(--accent); color: #fffaf0; }
 
-    /* カテゴリタブは1行横スクロール */
     .tabs {
       display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px;
       padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: thin;
@@ -150,12 +152,12 @@
 
     <div class="controls">
       <input id="searchInput" type="search" placeholder="車名・カテゴリ・備考で検索..." />
-      <select id="makerSelect" title="メーカー別絞り込み">
-        <option value="ALL">メーカー：すべて</option>
+      <select id="makerSelect" title="国・メーカー別絞り込み">
+        <option value="ALL">ALL</option>
       </select>
       <label class="filter-check">
         <input id="testDriveOnly" type="checkbox" />
-        試乗可（フルカスタム済）のみ
+        試乗可のみ
       </label>
       <select id="sortSelect">
         <option value="default">台帳順</option>
@@ -241,8 +243,9 @@
         <label>トランク<input id="v_trunk" placeholder="例: 180 (20枠)" /></label>
         <label>試乗
           <select id="v_test_drive">
-            <option value="false">不可</option>
-            <option value="true">可（フルカスタム済）</option>
+            <option value="none">不可</option>
+            <option value="full">試乗可（フルカス済）</option>
+            <option value="tuned">試乗可（調整済）</option>
           </select>
         </label>
         <label>ENG<input id="v_engine" type="number" /></label>
@@ -308,6 +311,16 @@
       "JAPAN_D", "JAPAN_H", "JAPAN_M", "JAPAN_L", "JAPAN_MI", "JAPAN_N",
       "JAPAN_SUB", "JAPAN_SUZ", "JAPAN_T", "SWEDEN_K", "SWEDEN_V"
     ];
+    const COUNTRY_PREFIXES = [
+      ["AMERICAN_", "AMERICAN"],
+      ["BRITISH_", "BRITISH"],
+      ["DUBAI_", "DUBAI"],
+      ["FRANCE_", "FRANCE"],
+      ["GERMAN_", "GERMAN"],
+      ["ITALY_", "ITALY"],
+      ["JAPAN_", "JAPAN"],
+      ["SWEDEN_", "SWEDEN"]
+    ];
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     let vehicles = [];
@@ -334,8 +347,17 @@
       const safeName = String(v.name || "").replace(/[\\/:*?"<>|]/g, "");
       return `./images/${encodeURIComponent(safeName)}.png`;
     }
+    function getTestDriveStatus(v) {
+      if (v.test_drive_status === "tuned") return "tuned";
+      if (v.test_drive_status === "full") return "full";
+      if (v.test_drive_status === "none") return "none";
+      return v.test_drive ? "full" : "none";
+    }
     function renderTestDriveBadge(v) {
-      return v.test_drive ? `<span class="badge-td">試乗可（フルカスタム済）</span>` : `<span class="badge-td-off">-</span>`;
+      const s = getTestDriveStatus(v);
+      if (s === "full") return `<span class="badge-td">試乗可（フルカス済）</span>`;
+      if (s === "tuned") return `<span class="badge-td badge-td-tuned">試乗可（調整済）</span>`;
+      return `<span class="badge-td-off">-</span>`;
     }
 
     function calcVehicleFullCustom(v) {
@@ -423,22 +445,24 @@
     function renderMakerSelect() {
       const present = new Set(vehicles.map(v => v.category).filter(Boolean));
       const makers = MAKER_CATEGORIES.filter(c => present.has(c));
-      const groups = [
-        ["アメリカ", makers.filter(c => c.startsWith("AMERICAN_"))],
-        ["イギリス", makers.filter(c => c.startsWith("BRITISH_"))],
-        ["ドバイ", makers.filter(c => c.startsWith("DUBAI_"))],
-        ["フランス", makers.filter(c => c.startsWith("FRANCE_"))],
-        ["ドイツ", makers.filter(c => c.startsWith("GERMAN_"))],
-        ["イタリア", makers.filter(c => c.startsWith("ITALY_"))],
-        ["日本", makers.filter(c => c.startsWith("JAPAN_"))],
-        ["スウェーデン", makers.filter(c => c.startsWith("SWEDEN_"))]
-      ].filter(([, list]) => list.length > 0);
 
-      makerSelect.innerHTML = `<option value="ALL">メーカー：すべて</option>` + groups.map(([label, list]) =>
-        `<optgroup label="${escapeHtml(label)}">${list.map(c =>
+      const countryOptions = COUNTRY_PREFIXES
+        .filter(([prefix]) => makers.some(c => c.startsWith(prefix)))
+        .map(([prefix, label]) => `<option value="COUNTRY:${prefix}">${escapeHtml(label)}</option>`)
+        .join("");
+
+      const makerGroups = COUNTRY_PREFIXES.map(([prefix, label]) => {
+        const list = makers.filter(c => c.startsWith(prefix));
+        if (!list.length) return "";
+        return `<optgroup label="${escapeHtml(label)}">${list.map(c =>
           `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`
-        ).join("")}</optgroup>`
-      ).join("");
+        ).join("")}</optgroup>`;
+      }).join("");
+
+      makerSelect.innerHTML =
+        `<option value="ALL">ALL</option>` +
+        (countryOptions ? `<optgroup label="COUNTRY">${countryOptions}</optgroup>` : "") +
+        makerGroups;
       makerSelect.value = activeMaker;
     }
 
@@ -447,9 +471,14 @@
       const tdOnly = document.getElementById("testDriveOnly").checked;
       const sort = document.getElementById("sortSelect").value;
       const list = vehicles.filter(v => {
-        const makerOk = activeMaker === "ALL" || v.category === activeMaker;
+        let makerOk = true;
+        if (activeMaker.startsWith("COUNTRY:")) {
+          makerOk = String(v.category || "").startsWith(activeMaker.replace("COUNTRY:", ""));
+        } else if (activeMaker !== "ALL") {
+          makerOk = v.category === activeMaker;
+        }
         const catOk = activeMaker !== "ALL" || activeCategory === "ALL" || v.category === activeCategory;
-        const tdOk = !tdOnly || Boolean(v.test_drive);
+        const tdOk = !tdOnly || getTestDriveStatus(v) !== "none";
         const qOk = !q || `${v.name} ${v.category} ${v.note || ""}`.toLowerCase().includes(q);
         return makerOk && catOk && tdOk && qOk;
       });
@@ -504,6 +533,7 @@
       }
       catalogContainer.innerHTML = `<div class="cards">${list.map(v => {
         const src = getImgSrc(v);
+        const s = getTestDriveStatus(v);
         return `
         <article class="card" onmouseenter="showVehicleCustomTooltip(event,${v.id})" onmousemove="moveVehicleCustomTooltip(event)" onmouseleave="hideVehicleCustomTooltip()">
           <div class="card-media">
@@ -513,7 +543,7 @@
           <div class="card-body">
             <div class="card-cat">
               <span>${escapeHtml(v.category)}</span>
-              ${v.test_drive ? `<span class="badge-td">試乗可（フルカスタム済）</span>` : ""}
+              ${s !== "none" ? renderTestDriveBadge(v) : ""}
             </div>
             <div class="card-title">${escapeHtml(v.name)}</div>
             <div class="meta">定員 ${v.seats ?? "-"} / E:${v.engine ?? "-"} B:${v.brake ?? "-"} T:${v.trans ?? "-"}</div>
@@ -588,7 +618,7 @@
       document.getElementById("v_price").value = v?.price ?? "";
       document.getElementById("v_seats").value = v?.seats ?? "";
       document.getElementById("v_trunk").value = v?.trunk ?? "";
-      document.getElementById("v_test_drive").value = String(Boolean(v?.test_drive));
+      document.getElementById("v_test_drive").value = v ? getTestDriveStatus(v) : "none";
       document.getElementById("v_engine").value = v?.engine ?? "";
       document.getElementById("v_brake").value = v?.brake ?? "";
       document.getElementById("v_trans").value = v?.trans ?? "";
@@ -625,13 +655,15 @@
       try {
         const imageUrl = await uploadImageIfSelected();
         const idVal = document.getElementById("v_id").value;
+        const tdStatus = document.getElementById("v_test_drive").value;
         const payload = {
           category: document.getElementById("v_category").value.trim(),
           name: document.getElementById("v_name").value.trim(),
           price: document.getElementById("v_price").value !== "" ? Number(document.getElementById("v_price").value) : null,
           seats: document.getElementById("v_seats").value !== "" ? Number(document.getElementById("v_seats").value) : null,
           trunk: document.getElementById("v_trunk").value.trim(),
-          test_drive: document.getElementById("v_test_drive").value === "true",
+          test_drive: tdStatus !== "none",
+          test_drive_status: tdStatus,
           engine: document.getElementById("v_engine").value !== "" ? Number(document.getElementById("v_engine").value) : null,
           brake: document.getElementById("v_brake").value !== "" ? Number(document.getElementById("v_brake").value) : null,
           trans: document.getElementById("v_trans").value !== "" ? Number(document.getElementById("v_trans").value) : null,
