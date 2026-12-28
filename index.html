@@ -153,7 +153,7 @@
     <div class="controls">
       <input id="searchInput" type="search" placeholder="車名・カテゴリ・備考で検索..." />
       <select id="makerSelect" title="国・メーカー別絞り込み">
-        <option value="ALL">ALL</option>
+        <option value="ALL">すべて</option>
       </select>
       <label class="filter-check">
         <input id="testDriveOnly" type="checkbox" />
@@ -324,6 +324,7 @@
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     let vehicles = [];
+    let initialMaxId = 0;
     let activeCategory = "ALL";
     let activeMaker = "ALL";
     let isTableView = false;
@@ -414,10 +415,22 @@
       document.getElementById("loginBtn").style.display = currentUser ? "none" : "inline-flex";
     }
 
+    function getCategoryRank(cat) {
+      const idx = MAIN_CATEGORIES.indexOf(cat);
+      if (idx !== -1) return idx;
+      const mIdx = MAKER_CATEGORIES.indexOf(cat);
+      if (mIdx !== -1) return MAIN_CATEGORIES.length + mIdx;
+      return MAIN_CATEGORIES.length + MAKER_CATEGORIES.length + 1;
+    }
+
     async function fetchVehicles() {
       const { data, error } = await sb.from("vehicles").select("*").order("id", { ascending: true });
       if (error) { setStatus("取得エラー: " + error.message); return; }
       vehicles = data || [];
+      if (vehicles.length && initialMaxId === 0) {
+        const ids = vehicles.map(v => Number(v.id) || 0).sort((a, b) => a - b);
+        initialMaxId = ids[Math.min(ids.length - 1, 304)] || ids[ids.length - 1];
+      }
       renderTabs();
       renderMakerSelect();
       renderCatalog();
@@ -460,8 +473,8 @@
       }).join("");
 
       makerSelect.innerHTML =
-        `<option value="ALL">ALL</option>` +
-        (countryOptions ? `<optgroup label="COUNTRY">${countryOptions}</optgroup>` : "") +
+        `<option value="ALL">すべて</option>` +
+        (countryOptions ? `<optgroup label="国別">${countryOptions}</optgroup>` : "") +
         makerGroups;
       makerSelect.value = activeMaker;
     }
@@ -482,7 +495,16 @@
         const qOk = !q || `${v.name} ${v.category} ${v.note || ""}`.toLowerCase().includes(q);
         return makerOk && catOk && tdOk && qOk;
       });
-      if (sort === "price-asc") list.sort((a, b) => (a.price ?? 1e9) - (b.price ?? 1e9));
+      if (sort === "default") {
+        list.sort((a, b) => {
+          const rDiff = getCategoryRank(a.category) - getCategoryRank(b.category);
+          if (rDiff !== 0) return rDiff;
+          const aNew = (Number(a.id) || 0) > initialMaxId ? 1 : 0;
+          const bNew = (Number(b.id) || 0) > initialMaxId ? 1 : 0;
+          if (aNew !== bNew) return aNew - bNew;
+          return (Number(a.id) || 0) - (Number(b.id) || 0);
+        });
+      } else if (sort === "price-asc") list.sort((a, b) => (a.price ?? 1e9) - (b.price ?? 1e9));
       else if (sort === "price-desc") list.sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
       else if (sort === "seats-desc") list.sort((a, b) => (b.seats ?? -1) - (a.seats ?? -1));
       else if (sort === "name-asc") list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
