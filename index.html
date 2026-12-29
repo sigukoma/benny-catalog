@@ -325,6 +325,7 @@
     const SUPABASE_URL = "https://spgrprqstvgxbnomlsrb.supabase.co";
     const SUPABASE_KEY = "sb_publishable_UCv6VNKCcDX5adYaGggY2g_gTDOAZUa";
     const BUCKET_NAME = "vehicle-images";
+    const VEHICLE_COLUMNS = "id,category,name,price,seats,trunk,test_drive,test_drive_status,engine,brake,trans,image,note";
 
     const ENG_PRICES = { 1: 10000000, 2: 20000000, 3: 30000000, 4: 40000000, 5: 50000000 };
     const BRK_PRICES = { 1: 100000, 2: 1000000, 3: 3000000 };
@@ -365,6 +366,7 @@
     let activeMaker = "ALL";
     let isTableView = false;
     let currentUser = null;
+    let realtimeTimer = null;
 
     const statusText = document.getElementById("statusText");
     const catalogContainer = document.getElementById("catalogContainer");
@@ -460,7 +462,7 @@
     }
 
     async function fetchVehicles() {
-      const { data, error } = await sb.from("vehicles").select("*").order("id", { ascending: true });
+      const { data, error } = await sb.from("vehicles").select(VEHICLE_COLUMNS).order("id", { ascending: true });
       if (error) { setStatus("取得エラー: " + error.message); return; }
       vehicles = data || [];
       if (vehicles.length && initialMaxId === 0) {
@@ -472,6 +474,13 @@
       renderCatalog();
       populateCalcSelect();
       setStatus(`${currentUser ? "編集モード" : "閲覧モード"} / ${vehicles.length}件`);
+    }
+
+    function scheduleFetchVehicles() {
+      clearTimeout(realtimeTimer);
+      realtimeTimer = setTimeout(() => {
+        fetchVehicles();
+      }, 500);
     }
 
     function renderTabs() {
@@ -572,7 +581,7 @@
                   const src = getImgSrc(v);
                   return `
                   <tr onmouseenter="showVehicleCustomTooltip(event,${v.id})" onmousemove="moveVehicleCustomTooltip(event)" onmouseleave="hideVehicleCustomTooltip()">
-                    <td><img class="thumb" src="${escapeHtml(src)}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" onclick="openPreview('${escapeHtml(src)}')"><span class="thumb-empty" style="display:none;">No Image</span></td>
+                    <td><img class="thumb" loading="lazy" decoding="async" src="${escapeHtml(src)}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" onclick="openPreview('${escapeHtml(src)}')"><span class="thumb-empty" style="display:none;">No Image</span></td>
                     <td>${escapeHtml(v.category)}</td>
                     <td>${escapeHtml(v.name)}</td>
                     <td>${renderTestDriveBadge(v)}</td>
@@ -600,7 +609,7 @@
         return `
         <article class="card" onmouseenter="showVehicleCustomTooltip(event,${v.id})" onmousemove="moveVehicleCustomTooltip(event)" onmouseleave="hideVehicleCustomTooltip()">
           <div class="card-media">
-            <img src="${escapeHtml(src)}" alt="${escapeHtml(v.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" onclick="openPreview('${escapeHtml(src)}')">
+            <img loading="lazy" decoding="async" src="${escapeHtml(src)}" alt="${escapeHtml(v.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" onclick="openPreview('${escapeHtml(src)}')">
             <span style="display:none;">No Image</span>
           </div>
           <div class="card-body">
@@ -839,7 +848,7 @@
     };
 
     sb.channel("vehicles-realtime")
-      .on("postgres_changes", { event: "*", schema: "public", table: "vehicles" }, () => fetchVehicles())
+      .on("postgres_changes", { event: "*", schema: "public", table: "vehicles" }, () => scheduleFetchVehicles())
       .subscribe();
 
     (async () => {
